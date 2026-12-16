@@ -1,0 +1,24 @@
+# AI Cost Calculator on Apache
+# The AI runs in the visitor's browser, so Apache only has to serve these
+# files. These settings help it run well; the page still works without them.
+
+# WebAssembly and JavaScript modules need the right types.
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .js .mjs
+</IfModule>
+
+# Cross-origin isolation lets the AI use every processor core, so answers
+# come faster on computers without WebGPU. "credentialless" still allows the
+# model files to download from Hugging Face.
+<IfModule mod_headers.c>
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Embedder-Policy "credentialless"
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# The 21 MB runtime file rarely changes: let browsers keep it.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/wasm "access plus 30 days"
+</IfModule>

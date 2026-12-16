@@ -1,0 +1,22 @@
+{
+  "name": "ai-cost-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Cost Calculator: ask an AI that runs in your browser, then see the electricity, water and carbon behind the answer.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build:vendor": "node scripts/build-vendor.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/alegreya": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@huggingface/transformers": "3.8.1",
+    "esbuild": "^0.28.2",
+    "js-tiktoken": "^1.0.21"
+  }
+}
