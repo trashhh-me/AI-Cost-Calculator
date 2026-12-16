@@ -9,3 +9,4 @@ node_modules/
 
 # Temporary model comparison page (testing only)
 public/model-test.html
+public/js/vendor/transformers4
