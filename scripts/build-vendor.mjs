@@ -21,3 +21,18 @@ await build({
   outfile: 'public/js/vendor/tiktoken-o200k.js',
 });
 console.log('Built public/js/vendor/tiktoken-o200k.js');
+
+// The AI runtime: transformers.js and the ONNX Runtime WebAssembly files it
+// loads, copied as published (they are already built for the browser).
+import { copyFileSync, mkdirSync } from 'node:fs';
+const out = 'public/js/vendor/transformers';
+mkdirSync(out, { recursive: true });
+for (const [from, to] of [
+  ['node_modules/@huggingface/transformers/dist/transformers.min.js', 'transformers.min.js'],
+  ['node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.mjs'],
+  ['node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm', 'ort-wasm-simd-threaded.jsep.wasm'],
+  ['node_modules/@huggingface/transformers/LICENSE', 'LICENSE-transformers.txt'],
+]) {
+  copyFileSync(from, `${out}/${to}`);
+}
+console.log(`Copied the AI runtime to ${out}/`);

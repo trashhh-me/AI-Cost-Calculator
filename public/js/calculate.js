@@ -1,64 +1,76 @@
-// The visitor's numbers, calculated from exact token counts and the
-// coefficients in config.js. Nothing here is hard-coded.
-import { CONFIG, costUSD } from './config.js';
+// The visitor's numbers. On this computer: measured seconds × the laptop's
+// power, then water and carbon for Nepal's hydropower. In a data centre:
+// the same tokens × published per-token estimates, for comparison.
+// Every coefficient is in config.js; nothing is hard-coded here.
+import { CONFIG } from './config.js';
 import * as f from './format.js';
 
+/** Electricity one answer used on this computer, central estimate (Wh). */
+export function localWh(turn, watts = CONFIG.device.watts) {
+  return ((turn.seconds || 0) * watts) / 3600;
+}
+
 /**
- * turns: [{ input, output, costUSD, live, priceModel }]
- * Returns totals, low/central/high estimates and everyday comparisons.
+ * turns: [{ input, output, seconds }]
+ * Returns totals, low/central/high estimates and the data-centre comparison.
  */
 export function calculate(turns) {
+  const { device, hydroWater, hydroCarbonGPerWh, dataCentre: dc } = CONFIG;
   const input = turns.reduce((s, t) => s + t.input, 0);
   const output = turns.reduce((s, t) => s + t.output, 0);
-  const { energy, water, carbon, comparisons: c } = CONFIG;
+  const seconds = turns.reduce((s, t) => s + (t.seconds || 0), 0);
 
-  const whMid = input * energy.inputWhPerToken + output * energy.outputWhPerToken;
-  const wh = { low: whMid * energy.lowFactor, mid: whMid, high: whMid * energy.highFactor };
+  // Bijuli: electricity on this computer
+  const wh = {
+    low: (seconds * device.lowWatts) / 3600,
+    mid: (seconds * device.watts) / 3600,
+    high: (seconds * device.highWatts) / 3600,
+  };
+  // Jal: water at the hydropower plant (0 for run-of-river, up to a reservoir's evaporation)
+  const ml = { low: wh.mid * hydroWater.lowMlPerWh, mid: wh.mid * hydroWater.highMlPerWh, high: wh.high * hydroWater.highMlPerWh };
+  // Jungle: carbon of hydropower
+  const g = { low: wh.low * hydroCarbonGPerWh, mid: wh.mid * hydroCarbonGPerWh, high: wh.high * hydroCarbonGPerWh };
 
-  const both = water.onSiteMlPerWh + water.generationMlPerWh;
-  const ml = { low: wh.low * water.onSiteMlPerWh, mid: wh.mid * both, high: wh.high * both };
+  // The same tokens in a data centre
+  const dcWh = input * dc.inputWhPerToken + output * dc.outputWhPerToken;
+  const dataCentre = {
+    wh: dcWh,
+    ml: dcWh * (dc.coolingMlPerWh + dc.generationMlPerWh),
+    g: dcWh * dc.gPerWh,
+  };
 
-  const gMid = carbon.venueGrid?.gPerWh ?? carbon.centralGPerWh;
-  const g = { low: wh.low * carbon.lowGPerWh, mid: wh.mid * gMid, high: wh.high * carbon.highGPerWh };
-
-  const j = { low: wh.low * CONFIG.joulesPerWh, mid: wh.mid * CONFIG.joulesPerWh, high: wh.high * CONFIG.joulesPerWh };
-
-  // Money: the actual charge for live answers; sample answers are priced at
-  // the configured model's rate and labelled as such.
-  const allLive = turns.length > 0 && turns.every((t) => t.live);
-  const anyLive = turns.some((t) => t.live);
-  const money = turns.reduce(
-    (s, t) => s + (t.live && t.costUSD != null ? t.costUSD : costUSD(t.priceModel, t.input, t.output) ?? 0),
-    0,
-  );
-
-  return { input, output, total: input + output, wh, j, ml, g, money, allLive, anyLive };
+  const devices = new Set(turns.map((t) => t.device));
+  return { input, output, total: input + output, seconds, wh, ml, g, dataCentre, devices };
 }
 
 /** Everyday comparisons for the central estimate. */
 export function comparisons(r) {
   const c = CONFIG.comparisons;
-  const phonePct = (r.wh.mid / c.phoneBatteryWh) * 100;
-  const bulbSeconds = (r.wh.mid * 3600) / c.bulbWatts;
-  const carMetres = (r.g.mid / c.carGPerKm) * 1000;
   return {
-    phone: `${f.sig(phonePct, 2)}%`,
-    bulb: f.duration(bulbSeconds),
+    phone: `${f.sig((r.wh.mid / c.phoneBatteryWh) * 100, 2)}%`,
+    led: f.duration((r.wh.mid * 3600) / c.ledWatts),
     water: waterComparison(r.ml.mid),
-    car: f.distance(carMetres),
-    perDollar: r.money > 0 ? Math.floor(1 / r.money) : null,
+    tree: treeTime(r.g.mid),
+    dcTree: treeTime(r.dataCentre.g),
   };
 }
 
+// How long a mature tree takes to absorb this much CO2.
+export function treeTime(g) {
+  const gPerSecond = (CONFIG.comparisons.treeKgCO2PerYear * 1000) / (365.25 * 24 * 3600);
+  return f.duration(g / gPerSecond);
+}
+
 // Drops, teaspoons or fractions of a glass, whichever is meaningful.
-function waterComparison(ml) {
+// Returns a strings.js key and the value to put in it.
+export function waterComparison(ml) {
   const c = CONFIG.comparisons;
   const drops = ml / c.dropMl;
-  if (drops < 1) return { value: f.sig(drops, 2), text: 'of a drop' };
-  if (drops < 60) return { value: f.sig(drops, 2), text: drops < 1.5 ? 'drop' : 'drops' };
+  if (drops < 1) return { value: f.sig(drops, 2), key: 'water.ofDrop' };
+  if (drops < 60) return { value: f.sig(drops, 2), key: drops < 1.5 ? 'water.drop' : 'water.drops' };
   const tsp = ml / c.teaspoonMl;
-  if (tsp < 15) return { value: f.sig(tsp, 2), text: tsp < 1.5 ? 'teaspoon' : 'teaspoons' };
+  if (tsp < 15) return { value: f.sig(tsp, 2), key: tsp < 1.5 ? 'water.tsp' : 'water.tsps' };
   const glasses = ml / c.glassMl;
-  if (glasses < 1) return { value: `${f.sig(glasses * 100, 2)}%`, text: 'of a glass' };
-  return { value: f.sig(glasses, 2), text: 'glasses' };
+  if (glasses < 1) return { value: `${f.sig(glasses * 100, 2)}%`, key: 'water.ofGlass' };
+  return { value: f.sig(glasses, 2), key: 'water.glasses' };
 }

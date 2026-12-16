@@ -1,105 +1,52 @@
 /*
- * AI DEX: exhibit configuration
+ * AI Cost Calculator: exhibit configuration
  * ------------------------------------------------------------------
- * This one file is read by BOTH the server (server.js) and the browser.
- * The server only ever trusts its own copy, so a visitor editing this file
- * in their browser changes nothing. The API key is NOT here: it lives only
- * in the .env file on the exhibition machine.
+ * Read by the browser (and the AI worker). There is no API key anywhere:
+ * the AI is an open model that runs inside the browser on this computer.
  *
  * Every number has a comment naming its source and date. Full citations
- * are in js/content.js (REFERENCES) and appear in the exhibit's
- * "References" section. Items marked ASSUMPTION are stated choices,
- * not published figures.
+ * are in js/content.js (REFERENCES) and appear on the References page.
+ * Items marked ASSUMPTION are stated choices, not published figures.
  */
 
 export const CONFIG = {
-  /* ---------------- AI provider ---------------- */
-
-  // Which adapter to use: "anthropic" | "openai" | "gemini".
-  provider: 'anthropic',
-
-  // Model ID per provider. Only the active provider's model is used.
-  models: {
-    anthropic: 'claude-opus-5-5',
-    openai: 'gpt-5.4-mini',
-    gemini: 'gemini-3.8-flash', // gemini-2.5-flash is closed to new accounts
-  },
-
-  // Friendly names shown in small text on the start screen and receipt.
-  modelLabels: {
-    'claude-opus-5-5': 'Claude Opus 5.5 (Anthropic)',
-    'claude-sonnet-5-5': 'Claude Sonnet 5.5 (Anthropic)',
-    'claude-haiku-4-5': 'Claude Haiku 4.5 (Anthropic)',
-    'gpt-5.4-mini': 'GPT-5.4 mini (OpenAI)',
-    'gpt-5-mini': 'GPT-5 mini (OpenAI)',
-    'gpt-4o-mini': 'GPT-4o mini (OpenAI)',
-    'gemini-2.5-flash': 'Gemini 2.5 Flash (Google)',
-    'gemini-2.5-flash-lite': 'Gemini 2.5 Flash-Lite (Google)',
-    'gemini-3.8-flash': 'Gemini 3.8 Flash (Google)',
-  },
-
-  // Provider-specific settings that keep answers quick and costs predictable.
-  // Hidden "thinking" tokens are billed as output tokens, so keep them low.
-  providerOptions: {
-    // Claude Opus 5.5 cannot switch thinking off; "low" effort keeps it brief.
-    anthropic: { effort: 'low' },
-    // OpenAI reasoning models: set the lowest effort the model accepts
-    // (for example 'minimal', 'low' or 'none'; check the model's docs).
-    // null = do not send the setting (needed for non-reasoning models).
-    openai: { reasoningEffort: null },
-    // Gemini 3.5+: thinkingLevel 'LOW' keeps thinking short (3.8 Flash rejects 'MINIMAL'). For Gemini 2.5
-    // use { thinkingConfig: { thinkingBudget: 0 } } instead. If a model rejects
-    // the setting, the server retries once without it.
-    gemini: { thinkingConfig: { thinkingLevel: 'LOW' } },
-  },
-
-  /*
-   * Prices in US dollars per 1 million tokens, for the "actual cost" line.
-   * CHECK THESE AGAINST THE OFFICIAL PRICING PAGE BEFORE OPENING:
-   *   Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
-   *   OpenAI:    https://openai.com/api/pricing/
-   *   Google:    https://ai.google.dev/gemini-api/docs/pricing
+  /* ---------------- The AI: an open model running in the browser ----------------
+   * The model is downloaded once from Hugging Face (then kept in the
+   * browser's cache) and runs on this computer.
+   *   gpu: used when the browser offers WebGPU (recent Chrome or Edge on most
+   *        laptops). Bigger and better; about 1.2 GB to download.
+   *   cpu: used otherwise; runs on the processor. Smaller; about 0.5 GB.
+   * Both are Qwen 2.5 Instruct by Alibaba (Apache 2.0 licence), converted
+   * for the browser by the Hugging Face "onnx-community".
+   * Add ?ai=cpu to the address to force the smaller model.
    */
-  prices: {
-    // Anthropic official model table, retrieved 2026-09-25.
-    'claude-opus-5-5': { input: 4.0, output: 20.0 },
-    'claude-sonnet-5-5': { input: 2.0, output: 10.0 },
-    'claude-haiku-4-5': { input: 1.0, output: 5.0 },
-    // Fallback model Anthropic may route a declined request to (official table, 2026-09-25).
-    'claude-opus-4-8': { input: 5.0, output: 25.0 },
-    // OpenAI: from secondary price listings, October 2026. NOT yet checked
-    // against openai.com/api/pricing (the official page was unreachable).
-    'gpt-5.4-mini': { input: 0.75, output: 4.5 },
-    'gpt-5-mini': { input: 0.25, output: 2.0 },
-    'gpt-4o-mini': { input: 0.15, output: 0.6 },
-    // Google: from secondary price listings, September 2026. NOT yet checked
-    // against ai.google.dev/gemini-api/docs/pricing.
-    'gemini-2.5-flash': { input: 0.3, output: 2.5 },
-    'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
-    'gemini-3.8-flash': { input: 0.75, output: 3.75 }, // introductory rate to 2026-12-31
+  ai: {
+    gpu: {
+      model: 'onnx-community/Qwen2.5-1.5B-Instruct',
+      dtype: 'q4f16', // 4-bit weights, 16-bit maths: about 1.2 GB
+      dtypeNoF16: 'q4', // for graphics chips without 16-bit support: about 1.7 GB
+      label: 'Qwen 2.5 1.5B · running on this computer',
+    },
+    cpu: {
+      model: 'onnx-community/Qwen2.5-0.5B-Instruct',
+      dtype: 'q8', // 8-bit weights: about 0.5 GB
+      label: 'Qwen 2.5 0.5B · running on this computer',
+    },
+    maxNewTokens: 400, // per answer; keeps answers quick on an ordinary laptop
   },
-
-  /* ---------------- Protecting the credit ---------------- */
 
   limits: {
-    maxOutputTokens: 800, // per reply
     maxQuestionsPerVisit: 3, // per visitor, then the bill
     maxPromptChars: 2000, // per message
-    dailySpendCapUSD: 5.0, // when reached, the exhibit switches to sample answers
-    firstWordsTimeoutSeconds: 30, // no words from the AI by then: show a sample instead
   },
 
-  // true = always use pre-written sample answers (no internet or credit needed).
-  // Can also be switched on with the environment variable AI_DEX_DEMO=1.
-  demoMode: false,
-
-  /* ---------------- System prompt ---------------- */
-
-  // Kept short on purpose: these instructions are re-sent with every question,
-  // so every word here is added to each visitor's input tokens.
+  /* ---------------- System prompt ----------------
+   * Kept short on purpose: these instructions are sent with every question,
+   * so every word here is added to each visitor's input tokens. */
   systemPrompt:
-    'You are a museum exhibit AI for all ages. Answer helpfully and briefly in plain words. ' +
-    'Decline anything unsuitable for families. Do not lecture.',
+    'You are a small AI running on a laptop at a public forum in Patan, Nepal. ' +
+    'Answer briefly in plain words, in the language of the question. ' +
+    'Decline anything unsuitable for families.',
 
   /* ---------------- Kiosk behaviour ---------------- */
 
@@ -108,82 +55,69 @@ export const CONFIG = {
     countdownSeconds: 15, // then everything resets
   },
 
-  /* ---------------- Physical estimates ----------------
-   * The visitor's numbers are calculated from their EXACT token counts.
+  /* ================= What this answer used, ON THIS COMPUTER =================
+   * Measured, not guessed: the AI reports how many seconds it worked on each
+   * answer. Electricity = seconds × the computer's power while working.
+   */
+  device: {
+    // ASSUMPTION: a laptop working hard (processor or graphics chip busy)
+    // draws about 30 W; light laptops 15 W, gaming laptops 60 W or more.
+    watts: 30,
+    lowWatts: 15,
+    highWatts: 60,
+    // Used only for answers with no measured time (sample answers).
+    tokensPerSecond: 8,
+  },
+
+  // Jal: water to make the electricity. Nepal's electricity is almost all
+  // hydropower. Run-of-river plants (most of Nepal's) return the river's
+  // water; reservoirs lose some to evaporation. Macknick et al. (NREL),
+  // 2012: median for hydropower 4,491 gallons per MWh = 17 L per kWh.
+  // So the low estimate is 0 (run-of-river) and the high one 17 mL per Wh.
+  hydroWater: {
+    lowMlPerWh: 0,
+    highMlPerWh: 17,
+  },
+
+  // Jungle: carbon. Hydropower's life-cycle emissions (building the dam,
+  // concrete, reservoir): IPCC AR5 (2014) Annex III median 24 g CO2e per
+  // kWh = 0.024 g per Wh.
+  hydroCarbonGPerWh: 0.024,
+
+  /* ================= The same answer IN A DATA CENTRE =================
+   * For comparison: what a large AI in a data centre would use for the same
+   * number of tokens.
    *
    * Energy per token, central estimate (Epoch AI, February 2025):
    *   - A typical query with ~500 output tokens uses about 0.3 Wh.
    *     So output: 0.3 Wh / 500 = 0.0006 Wh per output token.
-   *   - A query with ~10,000 input tokens (and a typical answer) uses about 2.5 Wh.
+   *   - A query with ~10,000 input tokens uses about 2.5 Wh.
    *     So input: (2.5 - 0.3) Wh / 10,000 = 0.00022 Wh per input token.
-   *   Output tokens therefore weigh about 2.7 times more than input tokens:
-   *   the model reads the prompt in parallel ("prefill") but writes the answer
-   *   one token at a time ("decode").
-   *   Linear scaling is a fair approximation at exhibit-sized inputs; it
-   *   under-counts very long inputs (Epoch: ~40 Wh at 100,000 input tokens).
    */
-  energy: {
+  dataCentre: {
     inputWhPerToken: 0.00022, // Epoch AI, Feb 2025 (derived as above)
     outputWhPerToken: 0.0006, // Epoch AI, Feb 2025 (derived as above)
-    // Range multipliers applied to the central estimate:
-    lowFactor: 0.8, // Google, Aug 2025: median Gemini text prompt 0.24 Wh / Epoch 0.3 Wh
-    highFactor: 1.4, // Jegham et al., 2025 (preprint): GPT-4o short query 0.42 Wh / Epoch 0.3 Wh
-  },
-
-  // Heat: all electricity used by the chips ends up as heat. 1 Wh = 3,600 joules.
-  joulesPerWh: 3600,
-
-  /* Water in millilitres per Wh (equal to litres per kWh). */
-  water: {
-    // Google, Aug 2025: fleet water usage effectiveness 1.15 L/kWh.
-    // Covers ON-SITE cooling water only.
-    onSiteMlPerWh: 1.15,
-    // Li, Yang, Islam & Ren, "Making AI Less Thirsty" (2023/2025): U.S. average
-    // water consumed by power plants to generate electricity, 3.142 L/kWh.
-    // Covers OFF-SITE water used to generate the electricity.
+    // Water: Google, Aug 2025, on-site cooling 1.15 L/kWh, plus Li et al.
+    // (2023/2025), US average water to generate electricity 3.142 L/kWh.
+    coolingMlPerWh: 1.15,
     generationMlPerWh: 3.142,
-    // Low estimate counts on-site cooling only (Google's method).
-    // Central and high count on-site cooling + electricity generation (Li et al.'s method).
-  },
-
-  /* Carbon: grams of CO2-equivalent per Wh (= kg per kWh). Ember, Global
-   * Electricity Review 2026 (2025 data). Set "venueGrid" to use the
-   * exhibit's local grid as the central value instead of the world average. */
-  carbon: {
-    lowGPerWh: 0.21, // EU average grid, 210 gCO2e/kWh (Ember 2026)
-    centralGPerWh: 0.458, // World average grid, 458 gCO2e/kWh (Ember 2026)
-    highGPerWh: 0.525, // China average grid, 525 gCO2e/kWh (Ember 2026)
-    venueGrid: null, // e.g. { label: 'United States', gPerWh: 0.384 } (Ember 2026)
+    // Carbon: world-average grid 458 g CO2e per kWh (Ember, 2026).
+    gPerWh: 0.458,
   },
 
   /* ---------------- Everyday comparisons ---------------- */
   comparisons: {
     // ASSUMPTION: a typical smartphone battery, ~4,000 mAh at 3.85 V = about 15 Wh.
     phoneBatteryWh: 15,
-    // A classic 100 W incandescent light bulb.
-    bulbWatts: 100,
-    // US customary teaspoon = 4.93 mL (definition).
-    teaspoonMl: 4.93,
+    // ASSUMPTION: a common household LED bulb, 9 W (about as bright as an old 60 W bulb).
+    ledWatts: 9,
     // ASSUMPTION: one drop = 0.05 mL (the common 20 drops per mL convention).
     dropMl: 0.05,
+    // US customary teaspoon = 4.93 mL (definition).
+    teaspoonMl: 4.93,
     // ASSUMPTION: one drinking glass = 250 mL.
     glassMl: 250,
-    // US EPA: a typical passenger car emits about 400 g CO2 per mile = 248.5 g per km.
-    carGPerKm: 248.5,
+    // A mature tree absorbs about 22 kg of CO2 a year (European Environment Agency).
+    treeKgCO2PerYear: 22,
   },
-
-  // "If 1 million people asked the same question..."
-  scalePeople: 1_000_000,
 };
-
-/** Price for a model, or null when the model is missing from the table. */
-export function priceFor(model) {
-  return CONFIG.prices[model] || null;
-}
-
-/** Money cost in USD for a usage record, using the model's price. */
-export function costUSD(model, inputTokens, outputTokens) {
-  const p = priceFor(model);
-  if (!p) return null;
-  return (inputTokens * p.input + outputTokens * p.output) / 1_000_000;
-}

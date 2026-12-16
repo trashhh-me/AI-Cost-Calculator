@@ -1,9 +1,11 @@
-// Part 4: the bill. An itemised thermal-paper receipt, calculated from the
-// exact token counts and the coefficients in config.js, printed with a short
-// paper-feed animation when it comes into view.
-import { CONFIG, costUSD } from './config.js';
+// The bill: a thermal-paper receipt. Bijuli (electricity), Jal (water) and
+// Jungle (carbon) for this computer, from the measured time and the
+// coefficients in config.js, then the same answer in a data centre for
+// comparison. Printed with a short paper-feed animation when it appears.
 import { escapeHTML } from './markdown.js';
 import * as f from './format.js';
+import { t } from './i18n.js';
+import { comparisons } from './calculate.js';
 
 const $ = (id) => document.getElementById(id);
 let printedVersion = -1;
@@ -18,92 +20,38 @@ const line = (label, value, { id = '', cls = '', sub = '', resource = '' } = {})
 
 export function renderReceipt(turns, r) {
   version++;
-  const model = turns[turns.length - 1]?.priceModel || CONFIG.models[CONFIG.provider];
-  const label = escapeHTML(turns[turns.length - 1]?.modelLabel || CONFIG.modelLabels[model] || model);
-  const price = CONFIG.prices[model];
-  const when = new Date().toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const status = r.allLive ? 'Live answers' : r.anyLive ? 'Live and sample answers' : 'Sample answers';
-  const n = CONFIG.scalePeople;
-
-  const perTurn = turns
-    .map((t) => {
-      const mark = !t.live ? ' (sample)' : t.stopped ? ' (stopped)' : '';
-      return (
-        line(`Q${t.number} sent${mark}`, f.int(t.input)) +
-        line(`Q${t.number} written`, f.int(t.output), {
-          sub: t.thinking ? `incl. ${f.int(t.thinking)} hidden thinking tokens` : '',
-        })
-      );
-    })
-    .join('');
-
-  const moneyLabel = r.allLive ? 'ACTUAL API COST' : 'PRICE OF THESE TOKENS';
-  const moneySub = r.allLive ? '' : 'Sample answers were not charged.';
+  const c = comparisons(r);
+  const question = turns[turns.length - 1]?.question || '';
+  const short = question.length > 60 ? `${question.slice(0, 57)}…` : question;
+  const dc = r.dataCentre;
 
   $('thermal-receipt').innerHTML = `
     <header class="receipt-header">
-      <h3>AI DEX</h3>
-      <p>${escapeHTML(when)}</p>
-      <p>Model: ${label}</p>
-      <p>${status}</p>
+      <h3>${t('billTitle')}</h3>
+      <p>${escapeHTML(f.dateTime())}</p>
+      <p class="receipt-question">“${escapeHTML(short)}”</p>
     </header>
     <hr class="receipt-divider">
-
-    <p class="receipt-section-title">Tokens</p>
-    ${perTurn}
+    ${line(t('tokensInOut'), `${f.int(r.input)} / ${f.int(r.output)}`)}
+    ${line(t('timeOnComputer'), t('nSeconds', { s: f.seconds(r.seconds) }))}
     <hr class="receipt-divider">
-    ${line('Input tokens', f.int(r.input), { id: 'receipt-in-tokens' })}
-    ${line('Output tokens', f.int(r.output), { id: 'receipt-out-tokens' })}
-    ${line('Total tokens', f.int(r.total), { id: 'receipt-total-tokens', cls: 'sub-total' })}
+    ${line(t('r.bijuli'), f.str(f.energy(r.wh.mid)), { id: 'receipt-wh', resource: 'electricity', sub: t('analogy.led', { v: c.led }) })}
+    ${line(t('r.jal'), `≤ ${f.str(f.water(r.ml.mid))}`, { id: 'receipt-ml', resource: 'water', sub: t(c.water.key, { v: c.water.value }) })}
+    ${line(t('r.jungle'), `${f.str(f.carbon(r.g.mid))} CO₂e`, { id: 'receipt-co2', resource: 'carbon', sub: t('analogy.tree', { v: c.tree }) })}
     <hr class="receipt-divider">
-
-    <p class="receipt-section-title">Estimated use</p>
-    ${line('Electricity', f.str(f.energy(r.wh.mid)), {
-      id: 'receipt-wh',
-      resource: 'electricity',
-      sub: f.range(f.energy, r.wh.low, r.wh.high),
-    })}
-    ${line('Heat', f.str(f.heat(r.j.mid)), { id: 'receipt-heat', resource: 'heat', sub: f.range(f.heat, r.j.low, r.j.high) })}
-    ${line('Water', f.str(f.water(r.ml.mid)), {
-      id: 'receipt-ml',
-      resource: 'water',
-      sub: f.range(f.water, r.ml.low, r.ml.high),
-    })}
-    ${line('Carbon', `${f.str(f.carbon(r.g.mid))} CO2e`, {
-      id: 'receipt-co2',
-      resource: 'carbon',
-      sub: f.range(f.carbon, r.g.low, r.g.high),
-    })}
-    <hr class="receipt-divider receipt-divider--double">
-
-    ${line(moneyLabel, f.usd(r.money), { id: 'receipt-cost', cls: 'total-line', resource: 'money' })}
-    ${moneySub ? `<p class="receipt-note">${moneySub}</p>` : ''}
-    ${
-      price
-        ? line(`${f.int(r.input)} in × $${price.input}/M`, f.usd(costUSD(model, r.input, 0)), { cls: 'sub-total' }) +
-          line(`${f.int(r.output)} out × $${price.output}/M`, f.usd(costUSD(model, 0, r.output)), { cls: 'sub-total' })
-        : ''
-    }
+    <p class="receipt-compare-title">${t('r.dcTitle')}</p>
+    ${line(t('electricity'), f.str(f.energy(dc.wh)), { cls: 'receipt-line--dc' })}
+    ${line(t('water'), f.str(f.water(dc.ml)), { cls: 'receipt-line--dc' })}
+    ${line(t('carbon'), `${f.str(f.carbon(dc.g))} CO₂e`, { cls: 'receipt-line--dc' })}
     <hr class="receipt-divider">
-
-    <div class="receipt-scale" id="receipt-at-scale">
-      <p class="receipt-section-title">× ${f.int(n)} people</p>
-      ${line('Money', f.usd(r.money * n))}
-      ${line('Electricity', f.str(f.energy(r.wh.mid * n)))}
-      ${line('Water', f.str(f.water(r.ml.mid * n)))}
-      ${line('Carbon', `${f.str(f.carbon(r.g.mid * n))} CO2e`)}
-    </div>
-    <hr class="receipt-divider">
-
     <footer class="receipt-footer">
-      <p>*** THANK YOU ***</p>
+      <p>${t('receiptFoot')}</p>
     </footer>`;
+
+  // The small receipt in the card under the answer
+  $('mini-electricity').textContent = f.str(f.energy(r.wh.mid));
+  $('mini-water').textContent = `≤ ${f.str(f.water(r.ml.mid))}`;
+  $('mini-carbon').textContent = `${f.str(f.carbon(r.g.mid))} CO₂e`;
 }
 
 /** Print the receipt (paper feed) once per new bill, when it is on screen. */
@@ -122,7 +70,7 @@ export function initPrinting() {
     },
     { threshold: 0.2 },
   );
-  io.observe($('card-receipt'));
+  io.observe($('bill'));
 }
 
 export function clearReceipt() {
