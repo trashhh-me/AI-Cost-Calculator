@@ -534,6 +534,36 @@ body:has(.chat-app[data-state='chat']) .subtitle {
   text-align: center;
   font-weight: 600;
 }
+/* What the AI is doing: downloading, waking up, ready */
+.ai-status {
+  margin-top: 0.9rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  text-align: center;
+}
+.ai-status:empty,
+.chat-app[data-state='chat'] .ai-status[data-phase='ready'] {
+  display: none;
+}
+.ai-status[data-phase='failed'] {
+  color: var(--coral-deep);
+  font-weight: 600;
+}
+/* The forum, above the title */
+.forum-line {
+  margin-bottom: 0.6rem;
+  color: var(--plum);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:lang(ne) .forum-line {
+  letter-spacing: 0;
+}
+body:has(.chat-app[data-state='chat']) .forum-line {
+  margin-bottom: 0.2rem;
+}
 
 /* ---------- Answer ---------- */
 .answer-panel {
@@ -588,6 +618,15 @@ body:has(.chat-app[data-state='chat']) .subtitle {
   color: var(--ink-soft);
 }
 /* the model's name, quietly, beside the plum circle */
+.answer-note {
+  margin-top: 0.8rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+:lang(ne) .answer-note {
+  font-style: normal;
+}
 .answer-from {
   min-height: 1.7rem;
   margin-bottom: 0.3rem;
@@ -876,6 +915,14 @@ body:has(.chat-app[data-state='chat']) .subtitle {
 [data-resource='electricity'] { --resource: var(--electricity); }
 [data-resource='water'] { --resource: var(--water); }
 [data-resource='carbon'] { --resource: var(--carbon); }
+.receipt-compare-title {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.receipt-line--dc {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
 .receipt-footer {
   text-align: center;
   font-size: 0.8rem;
@@ -1038,6 +1085,16 @@ body:has(.chat-app[data-state='chat']) .subtitle {
   background: var(--panel);
   border-radius: 4px;
 }
+/* The same answer in a data centre, for comparison */
+.est-dc {
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--field-edge);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.est-dc strong {
+  color: var(--ink);
+}
 .source {
   font-size: var(--step--1);
   color: var(--ink-soft);
@@ -1141,6 +1198,71 @@ body:has(.chat-app[data-state='chat']) .subtitle {
 }
 .token-space {
   color: var(--pill-edge);
+}
+
+/* ---------- What this bill can't count ---------- */
+.uncountable {
+  margin: 0 calc(50% - 50vw);
+  padding: 4.5rem max(var(--gutter), calc(50vw - 34rem));
+  background: #2c1210;
+  color: #fffbf7;
+}
+.uncountable .kicker {
+  color: #f7c9b5;
+}
+.uncountable .kicker::before {
+  background: var(--coral);
+}
+.uncountable h2 {
+  margin-top: 0.8rem;
+  font-size: var(--step-4);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+:lang(ne) .uncountable h2 {
+  text-transform: none;
+}
+.uncountable-intro {
+  max-width: 40rem;
+  margin-top: 1rem;
+  font-size: var(--step-1);
+  color: #eadcd6;
+}
+.uncountable-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+.uncountable-item {
+  padding: 1.5rem;
+  border-top: 6px solid;
+  background: rgba(255, 255, 255, 0.06);
+}
+.uncountable-item[data-key='jal'] { border-color: #7cc0f5; }
+.uncountable-item[data-key='jungle'] { border-color: #93c8a8; }
+.uncountable-item[data-key='jameen'] { border-color: #e9cba0; }
+.uncountable-item h3 {
+  font-size: var(--step-2);
+}
+.uncountable-item p {
+  margin-top: 0.6rem;
+}
+.uncountable-more {
+  max-width: 44rem;
+  margin-top: 2rem;
+  color: #eadcd6;
+}
+.uncountable-question {
+  margin-top: 2rem;
+  font-size: var(--step-3);
+  font-weight: 700;
+  color: #f7c9b5;
+}
+@media (max-width: 700px) {
+  .uncountable-items {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- Disclaimer ---------- */

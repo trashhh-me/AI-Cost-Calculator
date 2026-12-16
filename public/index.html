@@ -37,6 +37,7 @@
 
     <!-- ================= TITLE ================= -->
     <header class="masthead">
+      <p class="forum-line" data-i18n="forumLine">Jal, Jungle, Jameen · Common Futures Forum 2026 · Patan</p>
       <h1 data-i18n="appTitle">AI Cost Calculator</h1>
       <p class="subtitle" data-i18n="appSubtitle">Ask AI. See the energy, water, and emissions behind your query.</p>
     </header>
@@ -65,6 +66,7 @@
       </div>
 
       <p id="chat-notice" class="chat-notice" role="status" hidden></p>
+      <p id="ai-status" class="ai-status" aria-live="polite"></p>
 
       <!-- ================= ANSWER ================= -->
       <section id="Chat-Page" class="answer-panel" aria-labelledby="conversation-heading">
@@ -159,6 +161,16 @@
           <summary class="bar"><span class="step-num">04</span><span data-i18n="est.carbon">How carbon impact is calculated</span><span class="step-value" id="value-carbon"></span></summary>
           <div class="est-body"></div>
         </details>
+      </section>
+
+      <!-- What this bill can't count -->
+      <section id="uncountable" class="uncountable" aria-labelledby="uncountable-heading">
+        <p class="kicker" data-i18n="uncountableKicker">Beyond the numbers</p>
+        <h2 id="uncountable-heading" data-i18n="uncountableHeading">What this bill can’t count</h2>
+        <p id="uncountable-intro" class="uncountable-intro"></p>
+        <div id="uncountable-items" class="uncountable-items"></div>
+        <p id="uncountable-more" class="uncountable-more"></p>
+        <p id="uncountable-question" class="uncountable-question"></p>
       </section>
 
       <!-- Disclaimer -->

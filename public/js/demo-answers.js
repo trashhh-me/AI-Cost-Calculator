@@ -1,10 +1,11 @@
 /*
  * AI Cost Calculator: suggestion buttons and pre-written sample answers
  * ------------------------------------------------------------------
- * Sample answers are streamed in demo mode, or when the live AI cannot be
- * reached. They are deliberately different lengths so visitors can compare
- * how cost grows with the length of the answer. Token counts for samples
- * are calculated locally and labelled as a sample.
+ * The suggestions follow the themes of Jal, Jungle, Jameen: Common Futures
+ * Forum 2026. Sample answers are shown only when the AI cannot run in this
+ * browser (no internet for the first download, or an old browser). They are
+ * different lengths so visitors can still compare how cost grows with the
+ * length of the answer. Token counts for samples are labelled as such.
  */
 
 // Template prompts, one set per language. A Nepali prompt gets a Nepali
@@ -12,186 +13,136 @@
 export const PRESETS = [
   {
     kind: { en: 'Short answer', ne: 'छोटो उत्तर' },
-    prompt: { en: 'Why is the sky blue?', ne: 'आकाश किन नीलो देखिन्छ?' },
+    prompt: {
+      en: 'What is a run-of-river hydropower plant?',
+      ne: 'नदी-प्रवाही जलविद्युत् आयोजना भनेको के हो?',
+    },
   },
   {
-    kind: { en: 'Recipe', ne: 'पाक विधि' },
-    prompt: { en: 'Give me a simple recipe for pancakes.', ne: 'सजिलो तरिकाले मःम कसरी बनाउने?' },
+    kind: { en: 'Explain', ne: 'बुझाऊ' },
+    prompt: {
+      en: 'What is food sovereignty? Give three examples from Nepal.',
+      ne: 'खाद्य सम्प्रभुता भनेको के हो? नेपालका तीन उदाहरण देऊ।',
+    },
   },
   {
     kind: { en: 'Short poem', ne: 'छोटो कविता' },
-    prompt: { en: 'Write a short poem about the sea.', ne: 'हिमालबारे एउटा छोटो कविता लेख।' },
+    prompt: { en: 'Write a short poem about a river in Nepal.', ne: 'नेपालको एउटा नदीबारे छोटो कविता लेख।' },
   },
   {
-    kind: { en: 'Long essay', ne: 'लामो निबन्ध' },
+    kind: { en: 'Long answer', ne: 'लामो उत्तर' },
     prompt: {
-      en: 'Write a detailed essay on the history of electricity, from the first experiments to the modern power grid.',
-      ne: 'पहिलो प्रयोगदेखि आजको विद्युत् ग्रिडसम्म, बिजुलीको इतिहासबारे विस्तृत निबन्ध लेख।',
+      en: 'Why do data centres need so much electricity and water? Explain in detail.',
+      ne: 'डेटा सेन्टरलाई किन यति धेरै बिजुली र पानी चाहिन्छ? विस्तारमा बुझाऊ।',
     },
   },
 ];
 
-const SKY = `Sunlight looks white, but it is a mix of every colour. When it passes through the air, it bumps into tiny gas molecules, mostly nitrogen and oxygen. These molecules scatter short wavelengths, like blue and violet, much more strongly than long ones like red. This is called **Rayleigh scattering**.
+const RIVER = `A **run-of-river** plant takes part of a river's flow through a pipe or tunnel, spins turbines with it, and returns the water to the river further down. It has little or no reservoir, so it makes more power in the monsoon and less in the dry season.
 
-So blue light is bounced around the whole sky and reaches your eyes from every direction. The sky does not look violet because sunlight contains less violet, some of it is absorbed high in the atmosphere, and our eyes are more sensitive to blue.
+Most of Nepal's hydropower plants work this way. They flood less land than big storage dams, but they can still leave a stretch of river nearly dry.`;
 
-At sunset, the light travels through much more air, so most of the blue is scattered away before it reaches you, leaving the reds and oranges.`;
+const FOOD = `**Food sovereignty** means that people, not markets or distant companies, decide how their food is grown, shared and eaten, and keep control of their seeds, land and water.
 
-const PANCAKES = `## Simple pancakes (makes about 8)
+Three examples from Nepal:
 
-**Ingredients**
+1. **Seed keeping:** farmers saving and swapping local seeds of rice, millet and beans instead of buying new seed each year.
+2. **Community seed banks:** villages keeping local varieties together, so they are not lost after a bad harvest.
+3. **Local grains:** bringing back millet, buckwheat and barley, which grow well in the hills and need fewer bought inputs.
 
-- 200 g (1½ cups) plain flour
-- 2 teaspoons baking powder
-- 1 tablespoon sugar
-- a pinch of salt
-- 1 egg
-- 300 ml (1¼ cups) milk
-- 2 tablespoons melted butter, plus a little for the pan
+Nepal's constitution names the right to food sovereignty as a fundamental right.`;
 
-**Method**
+const POEM = `**Kali Gandaki**
 
-1. Whisk the flour, baking powder, sugar and salt in a large bowl.
-2. In a jug, beat the egg with the milk and the melted butter.
-3. Pour the wet mixture into the dry ingredients and stir until just combined. A few small lumps are fine; over-mixing makes pancakes tough.
-4. Heat a frying pan over a medium heat and brush it with a little butter.
-5. Pour in about 3 tablespoons of batter per pancake. Cook until bubbles appear on top and the edges look set, about 2 minutes.
-6. Flip and cook for about 1 more minute, until golden.
+Snow lets go of the mountain,
+and the river learns to run,
+cutting the deepest gorge on earth
+between two giants and the sun.
 
-**To serve:** try maple syrup, lemon and sugar, or fresh berries and yoghurt.
+It carries salt, it carries stories,
+fossils curled like sleeping stone,
+and asks of every wall we build:
+whose river is it, to own?`;
 
-*Ask an adult to help with the hot pan.*`;
+const DATA = `## Why data centres are hungry and thirsty
 
-const POEM = `**The Sea**
+A **data centre** is a large building full of computers, called servers, that run websites, apps and AI. They work day and night.
 
-The sea keeps time without a clock,
-it counts in waves against the rock,
-it breathes in foam and breathes out salt,
-and never asks to pause or halt.
+### Electricity
 
-It holds the moon's pull in its hands,
-it writes, then rubs out, lines in sand;
-and every shell left on the shore
-is one small story, nothing more.`;
+Every calculation a chip makes uses electricity. AI chips are especially hungry: answering one question means billions of small calculations, and big AI services answer billions of questions a day. On top of the chips, the building needs power for cooling, lighting and backup systems.
 
-const ESSAY = `## From Amber to the Grid: A Short History of Electricity
+### Heat
 
-### Sparks of curiosity
+Almost all of that electricity becomes heat. Packed together in racks, the chips would overheat in minutes without cooling.
 
-The story begins with a stone. Ancient Greek writers noticed that amber, rubbed with fur, could pick up bits of straw. Their word for amber, *elektron*, eventually gave electricity its name. For two thousand years, though, this "amber effect" stayed a curiosity.
+### Water
 
-In 1600 the English physician William Gilbert published *De Magnete*, a careful study of magnets and of materials that attract after rubbing. He called them *electrica*, and he treated the subject as something to test rather than simply to wonder at.
+Many data centres cool their chips with water. Some let water evaporate in cooling towers, which is cheap in electricity but uses a lot of water. Others use closed loops or air, which use less water but more electricity. Water is also used at the power plants that make the electricity.
 
-### Storing and studying the spark
+### Why it matters
 
-In the 1740s, experimenters in Germany and the Netherlands discovered they could store an electric charge in a glass jar lined with metal, the **Leyden jar**. For the first time, electricity could be collected and released on demand, often with a painful jolt. Benjamin Franklin used such experiments to argue that lightning was electrical, and his famous kite experiment of 1752 is still retold today.
+As AI grows, so do data centres. They need land, a strong grid and lots of water, often in places where people and farms need the same water. Where a data centre is built, and who agrees to it, is a choice about land, rivers and power.`;
 
-### A steady current
+const GENERIC = `The AI could not load on this computer, so this is a **sample answer**.
 
-The great leap came in 1800, when Alessandro Volta stacked discs of zinc and copper separated by brine-soaked cloth. His **voltaic pile** was the first battery, and it produced something new: a steady, flowing current instead of a single spark.
+Try one of the suggestions to see how the cost grows with the length of the answer.`;
 
-Current made new discoveries possible. In 1820 Hans Christian Ørsted saw a compass needle twitch near a wire carrying current, showing that electricity and magnetism are linked. In 1831 Michael Faraday showed the reverse: moving a magnet near a coil of wire produces a current. This is **electromagnetic induction**, the principle behind almost every power-station generator today. In the 1860s James Clerk Maxwell united electricity, magnetism and light in a single set of equations.
+const RIVER_NE = `**नदी-प्रवाही** आयोजनाले नदीको बहावको एक भाग पाइप वा सुरुङबाट लगेर टर्बाइन घुमाउँछ, र पानीलाई तल फेरि नदीमै फर्काउँछ। यसमा जलाशय हुँदैन वा धेरै सानो हुन्छ, त्यसैले बर्खामा धेरै र सुक्खा याममा कम बिजुली निकाल्छ।
 
-### Lighting the cities
+नेपालका धेरैजसो जलविद्युत् आयोजना यस्तै हुन्। ठूला जलाशय बाँधभन्दा यिनले कम जमिन डुबाउँछन्, तर नदीको केही भाग लगभग सुक्खा पार्न सक्छन्।`;
 
-By the late 1800s inventors were racing to turn electricity into light. Thomas Edison in the United States and Joseph Swan in Britain each developed practical incandescent bulbs. In 1882 Edison's Pearl Street Station in New York began supplying customers with direct current (DC).
+const FOOD_NE = `**खाद्य सम्प्रभुता** भनेको खाना कसरी उब्जाउने, बाँड्ने र खाने भन्ने निर्णय बजार वा टाढाका कम्पनीले होइन, मानिस आफैँले गर्नु, र आफ्नो बीउ, जमिन र पानीमाथि नियन्त्रण राख्नु हो।
 
-DC could not travel far without large losses. Nikola Tesla and George Westinghouse championed **alternating current (AC)**, which transformers can step up to high voltage for long-distance transmission. In the 1890s a hydroelectric plant at Niagara Falls sent AC power to the city of Buffalo, and AC became the standard.
+नेपालका तीन उदाहरण:
 
-### Building the grid
+1. **बीउ जोगाउने:** हरेक वर्ष नयाँ बीउ किन्नुको सट्टा किसानले धान, कोदो र सिमीका स्थानीय बीउ साँचेर साटासाट गर्ने।
+2. **सामुदायिक बीउ बैङ्क:** खराब बाली भए पनि स्थानीय जात नहराऊन् भनेर गाउँले मिलेर बीउ जोगाउने।
+3. **स्थानीय अन्न:** पहाडमा राम्रो फल्ने र कम किनेका मल-बीउ चाहिने कोदो, फापर र जौ फेरि लगाउने।
 
-In the twentieth century, separate local systems were joined into regional and national grids, so that power stations could share the load and back each other up. Electricity spread from cities to farms and villages, powering lights, radios, refrigerators and factories. New sources joined coal and hydropower, including oil, gas and, from the 1950s, nuclear power.
+नेपालको संविधानले खाद्य सम्प्रभुताको हकलाई मौलिक हकका रूपमा राखेको छ।`;
 
-### The grid today
+const POEM_NE = `**कालीगण्डकी**
 
-Today the grid is changing again. Wind and solar power are growing fast, batteries store energy for when the sun sets, and new demands such as electric cars and data centres are rising. From a rubbed piece of amber to a continent-wide machine, electricity has become the invisible thread that connects almost everything we do.`;
+हिमालले हिउँ छोड्छ,
+नदीले दौडिन सिक्छ,
+दुई विशाल हिमालबीच
+संसारकै गहिरो खोंच कोर्छ।
 
-const GENERIC = `Hi! I’m on **sample answers** right now, so I can’t reply to that live.
+नुन बोक्छ, कथा बोक्छ,
+ढुङ्गामा सुतेका शालिग्राम,
+अनि हरेक पर्खालसँग सोध्छ:
+यो नदी कसको हो, कसको नाम?`;
 
-Try a suggestion to see how the cost grows with the length of the answer.`;
+const DATA_NE = `## डेटा सेन्टरलाई किन धेरै भोक र तिर्खा लाग्छ
 
-/* ---------- Nepali sample answers ---------- */
+**डेटा सेन्टर** भनेको सर्भर भनिने कम्प्युटरले भरिएको ठूलो भवन हो, जसले वेबसाइट, एप र एआई चलाउँछ। यी दिनरात चलिरहन्छन्।
 
-const SKY_NE = `सूर्यको प्रकाश सेतो देखिन्छ, तर यसमा सबै रङ मिसिएका हुन्छन्। हावाबाट छिर्दा यो नाइट्रोजन र अक्सिजनका साना अणुहरूसँग ठोक्किन्छ। यी अणुहरूले नीलो र बैजनी जस्ता छोटा तरङ्गलाई रातो जस्ता लामा तरङ्गभन्दा धेरै बढी छर्छन्। यसलाई **र्‍याले प्रकीर्णन** (Rayleigh scattering) भनिन्छ।
+### बिजुली
 
-त्यसैले नीलो प्रकाश पूरै आकाशभरि छरिएर हरेक दिशाबाट हाम्रा आँखामा आइपुग्छ। आकाश बैजनी नदेखिनुको कारण: सूर्यको प्रकाशमा बैजनी कम हुन्छ, त्यसको केही भाग माथिल्लो वायुमण्डलमै सोसिन्छ, र हाम्रा आँखा नीलोप्रति बढी संवेदनशील हुन्छन्।
+चिपले गर्ने हरेक हिसाबमा बिजुली लाग्छ। एआईका चिपलाई झन् धेरै चाहिन्छ: एउटा प्रश्नको उत्तर दिन अर्बौँ साना हिसाब गर्नुपर्छ, र ठूला एआई सेवाले दिनमा अर्बौँ प्रश्नको उत्तर दिन्छन्। चिपबाहेक भवनलाई चिसो पार्न, बत्ती बाल्न र जगेडा प्रणालीका लागि पनि बिजुली चाहिन्छ।
 
-सूर्यास्तमा प्रकाशले धेरै लामो बाटो हावाबाट पार गर्नुपर्छ, त्यसैले नीलो प्रायः छरिएर हराउँछ, र रातो र सुन्तला रङ मात्र बाँकी रहन्छन्।`;
+### ताप
 
-const MOMO_NE = `## सजिलो कुखुराको मःम (करिब ३० वटा)
+त्यो लगभग सबै बिजुली ताप बन्छ। र्‍याकमा खाँदिएका चिप चिसो नपारे केही मिनेटमै धेरै तात्छन्।
 
-**सामग्री**
+### पानी
 
-- ३०० g मैदा र आवश्यक पानी
-- ३०० g कुखुराको किमा
-- १ प्याज, मसिनो काटेको
-- २ पोटी लसुन र सानो टुक्रा अदुवा, पिसेको
-- एक मुठी हरियो धनियाँ, मसिनो काटेको
-- १ चम्चा तेल, नुन र अलिकति बेसार
+धेरै डेटा सेन्टरले चिप चिसो पार्न पानी प्रयोग गर्छन्। कतिपयले कुलिङ टावरमा पानी वाष्प बनाएर उडाउँछन्, जसमा बिजुली कम तर पानी धेरै लाग्छ। अरूले बन्द पाइप वा हावा प्रयोग गर्छन्, जसमा पानी कम तर बिजुली बढी लाग्छ। बिजुली निकाल्ने विद्युत् केन्द्रमा पनि पानी लाग्छ।
 
-**विधि**
+### किन महत्त्वपूर्ण
 
-1. मैदामा थोरै-थोरै पानी हालेर नरम पिठो मुछ्नुहोस्, अनि ३० मिनेट छोपेर राख्नुहोस्।
-2. किमामा प्याज, लसुन, अदुवा, धनियाँ, तेल, नुन र बेसार मिसाउनुहोस्।
-3. पिठोबाट साना डल्ला बनाएर पातलो गोलो बेल्नुहोस्।
-4. बीचमा एक चम्चा मसला राखेर किनारा पट्याउँदै बन्द गर्नुहोस्।
-5. भाँडोमा तेल लगाएर मःम राख्नुहोस्, र उम्लिरहेको पानीमाथि १०–१२ मिनेट बाफमा पकाउनुहोस्।
+एआई बढ्दै जाँदा डेटा सेन्टर पनि बढ्छन्। तिनलाई जमिन, बलियो ग्रिड र धेरै पानी चाहिन्छ, प्रायः त्यहीँ जहाँ मानिस र खेतलाई पनि त्यही पानी चाहिन्छ। डेटा सेन्टर कहाँ बनाउने, र कसको सहमतिमा, भन्ने कुरा जमिन, नदी र शक्तिबारेको छनोट हो।`;
 
-**खाने बेला:** टमाटरको अचारसँग तातै पस्कनुहोस्।
+const GENERIC_NE = `यो कम्प्युटरमा एआई लोड हुन सकेन, त्यसैले यो **नमुना उत्तर** हो।
 
-*तातो बाफ र चुलोमा काम गर्दा ठूलाको सहयोग लिनुहोस्।*`;
-
-const POEM_NE = `**हिमाल**
-
-बिहानीको घाम पहिले तिमीलाई छुन्छ,
-सेतो शिरमा सुनको मुकुट झैँ चम्किन्छ।
-बादल आउँछन्, बस्छन्, फेरि बिदा हुन्छन्,
-तिमी भने युगौँदेखि उस्तै उभिन्छौ।
-
-हिउँ पग्लिन्छ, खोला बन्छ, गाउँ पुग्छ,
-खेतमा धान, धारामा पानी भई फुल्छ;
-टाढैबाट पनि तिमी हामीलाई सम्झाउँछौ:
-सानो कुरा पनि धेरैतिर पुग्छ।`;
-
-const ESSAY_NE = `## एम्बरदेखि ग्रिडसम्म: बिजुलीको छोटो इतिहास
-
-### जिज्ञासाको झिल्को
-
-कथा एउटा ढुङ्गाबाट सुरु हुन्छ। पुरातन ग्रीकहरूले देखे कि एम्बरलाई ऊनमा रगड्दा त्यसले परालका टुक्रा तान्छ। ग्रीक भाषामा एम्बरलाई *इलेक्ट्रोन* भनिन्थ्यो, र यही शब्दबाट पछि “इलेक्ट्रिसिटी” नाम आयो।
-
-सन् १६०० मा अङ्ग्रेज चिकित्सक विलियम गिल्बर्टले चुम्बक र रगड्दा आकर्षण गर्ने वस्तुबारे सावधानीपूर्ण अध्ययन प्रकाशित गरे। उनले यस विषयलाई अचम्मको कुरा मात्र नभई परीक्षण गर्ने विषय बनाए।
-
-### झिल्को साँच्ने
-
-सन् १७४० को दशकमा प्रयोगकर्ताहरूले धातुको पत्र लगाएको सिसाको भाँडोमा विद्युत् चार्ज साँच्न सकिने पत्ता लगाए, जसलाई **लेडेन जार** भनियो। बेन्जामिन फ्र्याङ्कलिनले यस्तै प्रयोगबाट चट्याङ पनि बिजुली नै हो भन्ने तर्क गरे।
-
-### स्थिर धारा
-
-सन् १८०० मा आलेस्सान्द्रो भोल्टाले जस्ता र तामाका चक्काबीच नुनपानीमा भिजेको कपडा राखेर थुपारे। उनको **भोल्टाइक पाइल** पहिलो ब्याट्री थियो, जसले एउटा झिल्कोको सट्टा लगातार बग्ने धारा दियो।
-
-सन् १८२० मा ओर्स्टेडले बिजुली बगिरहेको तारनजिक कम्पासको सुई हल्लिएको देखे: बिजुली र चुम्बकत्व जोडिएका रहेछन्। सन् १८३१ मा माइकल फाराडेले तारको कुण्डलीनजिक चुम्बक चलाउँदा धारा उत्पन्न हुने देखाए। यही **विद्युत् चुम्बकीय प्रेरण** आज लगभग हरेक विद्युत् केन्द्रको जेनेरेटरको आधार हो।
-
-### सहर उज्यालो
-
-१८०० को दशकको अन्त्यतिर एडिसन र स्वानले काम लाग्ने बल्ब बनाए। सन् १८८२ मा न्यूयोर्कमा एडिसनको पर्ल स्ट्रिट स्टेसनले ग्राहकलाई डीसी बिजुली दिन थाल्यो। तर डीसी टाढा पुर्‍याउँदा धेरै खेर जान्थ्यो। टेस्ला र वेस्टिङहाउसले **एसी** बिजुलीको पक्ष लिए, जसलाई ट्रान्सफर्मरले उच्च भोल्टेजमा बदलेर टाढासम्म पठाउन सकिन्छ। अन्ततः एसी नै मानक बन्यो।
-
-### ग्रिडको निर्माण
-
-बीसौँ शताब्दीमा छुट्टाछुट्टै स्थानीय प्रणाली जोडिएर क्षेत्रीय र राष्ट्रिय ग्रिड बने, र बिजुली सहरबाट गाउँ र खेतसम्म पुग्यो। नेपालमा सन् १९११ मा फर्पिङ जलविद्युत् केन्द्रबाट बिजुलीको सुरुवात भयो।
-
-### आजको ग्रिड
-
-आज ग्रिड फेरि बदलिँदैछ। हावा र सौर्य ऊर्जा छिटो बढ्दैछन्, ब्याट्रीले घाम अस्ताएपछिका लागि ऊर्जा साँच्छन्, र बिजुली गाडी र डेटा सेन्टर जस्ता नयाँ माग बढ्दैछन्। रगडिएको एम्बरको टुक्राबाट सुरु भएको बिजुली आज हाम्रो लगभग हरेक कामलाई जोड्ने अदृश्य धागो बनेको छ।`;
-
-const GENERIC_NE = `नमस्ते! अहिले म **नमुना उत्तर** मा छु, त्यसैले यसको लाइभ जवाफ दिन सक्दिनँ।
-
-उत्तरको लम्बाइसँग लागत कसरी बढ्छ हेर्न नमुना प्रश्नहरूमध्ये एउटा छानेर हेर्नुहोस्।`;
+उत्तरको लम्बाइसँग लागत कसरी बढ्छ हेर्न सुझावमध्ये एउटा छानेर हेर्नुहोस्।`;
 
 const ANSWERS = [
-  [SKY, SKY_NE],
-  [PANCAKES, MOMO_NE],
+  [RIVER, RIVER_NE],
+  [FOOD, FOOD_NE],
   [POEM, POEM_NE],
-  [ESSAY, ESSAY_NE],
+  [DATA, DATA_NE],
 ];
 
 export const SAMPLE_ANSWERS = Object.fromEntries(

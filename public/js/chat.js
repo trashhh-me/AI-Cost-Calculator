@@ -1,13 +1,16 @@
-// The chat. A familiar AI chat screen that streams real answers from the
-// local server, with designed states for everything that can happen at a
-// kiosk: empty prompt, waiting, streaming, stopped, errors, sample answers
-// and the per-visit question limit. Finished turns are kept for the visit
-// (store.js) for the bill and the explanations below the chat.
+// The chat. A familiar AI chat screen that streams real answers from an
+// open model running in this browser (ai.js), with designed states for
+// everything that can happen at a kiosk: empty prompt, the model still
+// downloading, streaming, stopped, errors, sample answers and the per-visit
+// question limit. Finished turns are kept for the visit (store.js) for the
+// bill and the explanations below the chat.
 import { CONFIG } from './config.js';
 import { PRESETS, sampleAnswerFor } from './demo-answers.js';
 import { renderMarkdown, plainText } from './markdown.js';
-import { int, str, energy, seconds } from './format.js';
+import { int, str, energy, seconds, bytes } from './format.js';
 import { countTokens, countConversation } from './tokens.js';
+import { loadAI, onAIState, askAI, stopAI } from './ai.js';
+import { localWh } from './calculate.js';
 import { t, pick, onLangChange } from './i18n.js';
 import { getVisit, addTurn, setRemaining } from './store.js';
 
@@ -29,7 +32,6 @@ export function createChat({ onActivity, onTurnComplete }) {
   const charCount = $('char-count');
   const announcer = $('answer-announcer');
   const seeCost = $('see-cost');
-  const templates = $('templates');
   const presetBox = $('presets');
 
   const maxChars = CONFIG.limits.maxPromptChars;
@@ -38,8 +40,9 @@ export function createChat({ onActivity, onTurnComplete }) {
   let remaining = getVisit().remaining;
   let busy = false;
   let current = null; // the answer currently streaming
-  let modelLabel = CONFIG.modelLabels[CONFIG.models[CONFIG.provider]] || CONFIG.models[CONFIG.provider];
-  let live = null; // null until the server has said
+  let modelLabel = CONFIG.ai.gpu.label;
+  let aiPhase = 'idle'; // the model: idle · start · download · warm · ready · failed
+  let aiProgress = null; // { loaded, total } while downloading
   let noticeState = null; // { key, vars, kind }, so it can be re-said in another language
 
   const turns = () => getVisit().turns;
@@ -59,7 +62,6 @@ export function createChat({ onActivity, onTurnComplete }) {
       b.querySelector('.preset-kind').textContent = pick(p.kind);
       b.addEventListener('click', () => {
         input.value = pick(p.prompt);
-        templates.open = false;
         autoGrow();
         updateCharCount();
         hideNotice();
@@ -71,16 +73,6 @@ export function createChat({ onActivity, onTurnComplete }) {
       presetBox.append(li);
     }
   }
-  // Close the list when tapping elsewhere or pressing Escape.
-  document.addEventListener('click', (e) => {
-    if (templates.open && !templates.contains(e.target)) templates.open = false;
-  });
-  templates.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && templates.open) {
-      templates.open = false;
-      templates.querySelector('summary').focus();
-    }
-  });
 
   /* ---------- Composer ---------- */
   function autoGrow() {
@@ -143,27 +135,45 @@ export function createChat({ onActivity, onTurnComplete }) {
     showNotice('allUsed', { n: int(CONFIG.limits.maxQuestionsPerVisit) }, 'info');
   }
 
-  /* ---------- Status from the server ---------- */
+  /* ---------- The model's state ---------- */
   async function refreshStatus() {
-    try {
-      const r = await fetch(`/api/status?visit=${encodeURIComponent(getVisit().visitId)}`, { cache: 'no-store' });
-      const s = await r.json();
-      modelLabel = s.modelLabel;
-      setLive(s.live);
-      remaining = s.remaining;
-      setRemaining(remaining);
-    } catch {
-      // No server (offline, or a static copy of the exhibit): sample answers,
-      // counting questions on this page.
-      setLive(false);
-    }
     setBusy(false);
     if (remaining <= 0 && turns().length) allUsedNotice();
   }
 
-  function setLive(isLive) {
-    live = isLive;
+  // What the model is doing, said in the waiting answer and under the box.
+  const aiStatus = $('ai-status');
+  function aiStatusText() {
+    switch (aiPhase) {
+      case 'start':
+        return t('ai.starting');
+      case 'download':
+        return aiProgress?.total
+          ? t('ai.downloading', {
+              pct: int(Math.floor((aiProgress.loaded / aiProgress.total) * 100)),
+              size: bytes(aiProgress.total),
+            })
+          : t('ai.starting');
+      case 'warm':
+        return t('ai.warming');
+      case 'ready':
+        return t('ai.ready');
+      case 'failed':
+        return t('ai.failed');
+      default:
+        return '';
+    }
   }
+  onAIState((s) => {
+    aiPhase = s.phase;
+    if (s.phase === 'download') aiProgress = { loaded: s.loaded, total: s.total };
+    if (s.label) modelLabel = s.label;
+    if (aiStatus) {
+      aiStatus.textContent = aiStatusText();
+      aiStatus.dataset.phase = s.phase;
+    }
+    if (current && !current.firstDelta) tick();
+  });
 
   /* ---------- Messages ---------- */
   function scrollToEnd(force = false) {
@@ -210,8 +220,15 @@ export function createChat({ onActivity, onTurnComplete }) {
       note.textContent = t('stopped');
       el.append(note);
     }
+    // A small AI makes mistakes: say so, quietly.
+    if (turn.live) {
+      const warn = document.createElement('p');
+      warn.className = 'answer-note';
+      warn.textContent = t('answerNote');
+      el.append(warn);
+    }
     // Meter line: ties this answer to the cost page
-    const wh = turn.input * CONFIG.energy.inputWhPerToken + turn.output * CONFIG.energy.outputWhPerToken;
+    const wh = localWh(turn);
     const meter = document.createElement('p');
     meter.className = 'meter-line';
     meter.innerHTML = `<span>${t('meter', { in: int(turn.input), out: int(turn.output) })}</span><span>~<strong></strong></span>`;
@@ -274,7 +291,6 @@ export function createChat({ onActivity, onTurnComplete }) {
       el,
       number,
       text: '',
-      requestId: null,
       live: true,
       reason: null,
       stopped: false,
@@ -284,41 +300,46 @@ export function createChat({ onActivity, onTurnComplete }) {
       firstDelta: false,
     });
     setBusy(true);
-    const tick = () => {
-      const p = el.querySelector('.thinking');
-      if (p) p.textContent = t('thinking', { s: seconds((performance.now() - c.started) / 1000) });
-    };
     tick();
     const timer = setInterval(tick, 100);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ visitId: getVisit().visitId, messages: payload }),
-        signal: c.controller.signal,
+      // The model may still be downloading: wait for it (the waiting answer
+      // shows the progress), then let it write.
+      await loadAI();
+      if (current !== c) return; // the page was reset for a new visitor
+      if (c.stopped) throw new Error('stopped');
+      c.el.querySelector('.answer-from').textContent = modelLabel;
+      const r = await askAI([{ role: 'system', content: CONFIG.systemPrompt }, ...payload], {
+        maxNewTokens: CONFIG.ai.maxNewTokens,
+        onDelta: (piece) => {
+          if (current !== c) return;
+          if (!c.firstDelta) {
+            c.firstDelta = true;
+            c.el.querySelector('.thinking')?.remove();
+          }
+          c.text += piece;
+          scheduleRender();
+        },
       });
-      if (res.status === 429) {
-        // The server says this visit has used its questions.
-        el.remove();
-        list.lastElementChild?.remove();
-        remaining = 0;
-        setRemaining(0);
-        current = null;
-        setBusy(false);
-        allUsedNotice();
-        return;
-      }
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-      await readStream(res.body);
+      c.usage = {
+        live: true,
+        input: r.input,
+        output: r.output,
+        seconds: r.seconds,
+        device: r.device,
+        model: r.model,
+        exact: { input: true, output: true },
+      };
     } catch {
       if (current !== c) return; // the page was reset for a new visitor
       if (!c.usage) {
         if (c.stopped) {
-          c.usage = await localUsage(payload, c.text, c.live);
+          c.usage = await localUsage(payload, c.text, false);
         } else {
-          // The server itself could not be reached: answer from the sample
-          // answers bundled with the page, so the screen is never dead.
+          // The model could not run here (no internet for the first
+          // download, or an old browser): answer from the sample answers
+          // bundled with the page, so the screen is never dead.
           await localSample(text, payload);
         }
       }
@@ -326,80 +347,37 @@ export function createChat({ onActivity, onTurnComplete }) {
       clearInterval(timer);
     }
 
-    if (current === c) finishTurn(text);
-  }
-
-  // Token counts made in the browser, when no server reported them.
-  async function localUsage(payload, answer, isLive = false) {
-    return {
-      type: 'usage',
-      live: isLive,
-      sample: !isLive,
-      input: await countConversation(CONFIG.systemPrompt, payload),
-      output: await countTokens(answer),
-      thinking: 0,
-      exact: { input: false, output: false },
-      model: CONFIG.models[CONFIG.provider],
-      costUSD: null,
-      priceModel: CONFIG.models[CONFIG.provider],
-    };
-  }
-
-  async function readStream(body) {
-    const reader = body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = '';
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let nl;
-      while ((nl = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, nl).trim();
-        buffer = buffer.slice(nl + 1);
-        if (line) handleEvent(JSON.parse(line));
-      }
+    if (current === c) {
+      remaining = Math.max(0, remaining - 1);
+      setRemaining(remaining);
+      finishTurn(text);
     }
   }
 
-  function handleEvent(ev) {
+  // The waiting answer: what the model is doing, or how long it has been thinking.
+  function tick() {
     const c = current;
-    if (!c) return;
-    switch (ev.type) {
-      case 'meta':
-        c.requestId = ev.requestId;
-        c.live = ev.live;
-        c.reason = ev.reason;
-        if (ev.modelLabel) {
-          modelLabel = ev.modelLabel;
-          c.el.querySelector('.answer-from').textContent = modelLabel;
-        }
-        setLive(ev.live);
-        break;
-      case 'fallback':
-        // The live answer failed part-way: replace it with a labelled sample.
-        c.live = false;
-        c.reason = ev.reason;
-        c.text = '';
-        renderAnswer();
-        setLive(false);
-        break;
-      case 'delta':
-        if (!c.firstDelta) {
-          c.firstDelta = true;
-          c.el.querySelector('.thinking')?.remove();
-        }
-        c.text += ev.text;
-        scheduleRender();
-        break;
-      case 'usage':
-        c.usage = ev;
-        break;
-      case 'done':
-        remaining = ev.remaining;
-        if (ev.capReached) setLive(false);
-        break;
-    }
+    const p = c?.el.querySelector('.thinking');
+    if (!p) return;
+    p.textContent =
+      aiPhase === 'ready'
+        ? t('thinking', { s: seconds((performance.now() - c.started) / 1000) })
+        : aiStatusText() || t('thinking', { s: seconds((performance.now() - c.started) / 1000) });
+  }
+
+  // Token counts when the model did not report them (a stopped or sample answer).
+  async function localUsage(payload, answer, isLive = false) {
+    const input = await countConversation(CONFIG.systemPrompt, payload);
+    const output = await countTokens(answer);
+    return {
+      live: isLive,
+      input,
+      output,
+      // No time was measured: assume the model's usual pace.
+      seconds: output / CONFIG.device.tokensPerSecond,
+      device: 'estimate',
+      exact: { input: false, output: false },
+    };
   }
 
   let renderQueued = false;
@@ -417,12 +395,12 @@ export function createChat({ onActivity, onTurnComplete }) {
     current.el.querySelector('.answer-body').innerHTML = renderMarkdown(current.text);
   }
 
-  // Last resort if the server is down: stream a bundled sample.
+  // Last resort when the model cannot run: stream a bundled sample.
   async function localSample(question, payload) {
     const c = current;
     c.live = false;
     c.reason = 'offline';
-    setLive(false);
+    c.el.querySelector('.answer-from').textContent = t('sampleLabel');
     const answer = sampleAnswerFor(question);
     const pieces = answer.match(/\S+\s*/g) || [];
     await new Promise((r) => setTimeout(r, 600));
@@ -434,28 +412,14 @@ export function createChat({ onActivity, onTurnComplete }) {
       await new Promise((r) => setTimeout(r, 25));
     }
     c.usage = await localUsage(payload, c.text, false);
-    remaining = Math.max(0, remaining - 1);
   }
 
-  async function stop() {
+  // Stop: the model finishes the word it is on; what it wrote is kept.
+  function stop() {
     if (!current || current.stopped) return;
     current.stopped = true;
-    stopBtn.disabled = true;
-    if (current.requestId) {
-      try {
-        await fetch('/api/stop', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ requestId: current.requestId }),
-        });
-      } catch {
-        current?.controller.abort();
-      }
-    } else {
-      // Stopped before the server answered: closing the request stops it.
-      current.controller.abort();
-    }
-    stopBtn.disabled = false;
+    current.controller.abort();
+    stopAI();
   }
 
   function finishTurn(question) {
@@ -464,29 +428,21 @@ export function createChat({ onActivity, onTurnComplete }) {
     renderQueued = false;
     c.el.querySelector('.answer-body').innerHTML = renderMarkdown(c.text);
 
-    const usage = c.usage || {
-      input: 0,
-      output: 0,
-      exact: { input: false, output: false },
-      live: false,
-      costUSD: null,
-      priceModel: CONFIG.models[CONFIG.provider],
-    };
+    const usage = c.usage || { input: 0, output: 0, seconds: 0, exact: { input: false, output: false }, live: false };
     const turn = {
       number: c.number,
       question,
       answer: c.text,
       input: usage.input,
       output: usage.output,
-      thinking: usage.thinking || 0,
+      seconds: usage.seconds || 0, // how long this computer worked on the answer
+      device: usage.device || 'estimate', // webgpu (graphics chip) · wasm (processor) · estimate
       exact: usage.exact,
       live: !!usage.live,
       reason: c.reason,
       stopped: c.stopped,
-      costUSD: usage.costUSD,
-      priceModel: usage.priceModel,
       model: usage.model,
-      modelLabel,
+      modelLabel: c.live ? modelLabel : t('sampleLabel'),
     };
     finishAnswerEl(c.el, turn);
     addTurn(turn, remaining);
@@ -504,20 +460,13 @@ export function createChat({ onActivity, onTurnComplete }) {
   function reset() {
     if (current) {
       current.controller.abort();
-      if (current.requestId) {
-        fetch('/api/stop', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ requestId: current.requestId }),
-        }).catch(() => {});
-      }
+      stopAI();
       current = null;
     }
     list.replaceChildren();
     announcer.textContent = '';
     input.value = '';
     input.removeAttribute('aria-invalid');
-    templates.open = false;
     autoGrow();
     updateCharCount();
     hideNotice();
@@ -535,7 +484,7 @@ export function createChat({ onActivity, onTurnComplete }) {
   // Another language: everything this file wrote is written again.
   onLangChange(() => {
     renderPresets();
-    if (live !== null) setLive(live);
+    if (aiStatus) aiStatus.textContent = aiStatusText();
     if (noticeState) showNotice(noticeState.key, noticeState.vars, noticeState.kind);
     if (!busy) renderHistory();
   });

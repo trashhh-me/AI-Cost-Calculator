@@ -1,8 +1,8 @@
-// "How do we estimate this?":
-// one fold-out block per reading, each with a plain explanation, the sum
-// with the visitor's own tokens, and where the numbers come from.
+// "How do we estimate this?": one fold-out block per reading (Jameen,
+// Jal, Jungle), each with a plain explanation, the sum with the visitor's
+// own measured time, the same answer in a data centre, and the sources.
 import { CONFIG } from './config.js';
-import { STEPS } from './content.js';
+import { STEPS, UNCOUNTABLE } from './content.js';
 import { cite } from './references.js';
 import { t, pick } from './i18n.js';
 import * as f from './format.js';
@@ -19,40 +19,48 @@ const line = (expr, value = '', cls = '') =>
 const wh = (n) => `${f.sig(n, 3)} Wh`;
 
 function calculation(key, r) {
-  const e = CONFIG.energy;
-  const w = CONFIG.water;
-  const gPerWh = CONFIG.carbon.venueGrid?.gPerWh ?? CONFIG.carbon.centralGPerWh;
+  const { device, hydroWater, hydroCarbonGPerWh } = CONFIG;
   switch (key) {
     case 'electricity':
       return (
-        line(t('calc.read', { n: f.int(r.input), k: f.num(e.inputWhPerToken) }), wh(r.input * e.inputWhPerToken)) +
-        line(t('calc.written', { n: f.int(r.output), k: f.num(e.outputWhPerToken) }), wh(r.output * e.outputWhPerToken)) +
+        line(t('calc.time', { s: f.seconds(r.seconds), w: f.num(device.watts) })) +
         line('=', `${wh(r.wh.mid)} (${f.str(f.energy(r.wh.mid))})`, 'calc-total')
       );
     case 'water':
       return (
-        line(t('calc.water', { wh: f.sig(r.wh.mid, 3), a: f.num(w.onSiteMlPerWh), b: f.num(w.generationMlPerWh) })) +
-        line('=', f.str(f.water(r.ml.mid)), 'calc-total')
+        line(t('calc.water', { wh: f.sig(r.wh.mid, 3), lo: f.num(hydroWater.lowMlPerWh), hi: f.num(hydroWater.highMlPerWh) })) +
+        line('=', `${t('upTo')} ${f.str(f.water(r.ml.mid))}`, 'calc-total')
       );
     case 'carbon':
       return (
-        line(t('calc.carbon', { wh: f.sig(r.wh.mid, 3), k: f.num(gPerWh) })) + line('=', co2(r.g.mid), 'calc-total')
+        line(t('calc.carbon', { wh: f.sig(r.wh.mid, 3), k: f.num(hydroCarbonGPerWh) })) +
+        line('=', co2(r.g.mid), 'calc-total')
       );
     default:
       return '';
   }
 }
 
-// The range (low to high) and an everyday comparison for each reading.
+// The range, an everyday comparison, and the same answer in a data centre.
 function extras(key, r) {
   const c = comparisons(r);
+  const dc = r.dataCentre;
   if (key === 'electricity')
-    return { range: t('range', { r: f.range(f.energy, r.wh.low, r.wh.high) }), compare: t('analogy.phone', { v: c.phone }) };
+    return {
+      range: t('range', { r: f.range(f.energy, r.wh.low, r.wh.high) }),
+      compare: `${t('analogy.phone', { v: c.phone })} · ${t('analogy.led', { v: c.led })}`,
+      dc: t('dc.electricity', { v: f.str(f.energy(dc.wh)) }),
+    };
   if (key === 'water')
-    return { range: t('range', { r: f.range(f.water, r.ml.low, r.ml.high) }), compare: t(c.water.key, { v: c.water.value }) };
+    return {
+      range: t('range', { r: f.range(f.water, r.ml.low, r.ml.high) }),
+      compare: t(c.water.key, { v: c.water.value }),
+      dc: t('dc.water', { v: f.str(f.water(dc.ml)) }),
+    };
   return {
     range: t('range', { r: f.range(f.carbon, r.g.low, r.g.high) }),
-    compare: t('analogy.car', { v: c.car, cite: cite('{{ref:epa-vehicle}}') }),
+    compare: t('analogy.tree', { v: c.tree }),
+    dc: t('dc.carbon', { v: `${f.str(f.carbon(dc.g))} CO₂e`, tree: c.dcTree }),
   };
 }
 
@@ -61,12 +69,13 @@ export function fillExplainer(r) {
   // The result shown on the right of each step's bar
   document.getElementById('value-text').textContent = `${f.int(r.total)} ${t('tokens')}`;
   document.getElementById('value-electricity').textContent = f.str(f.energy(r.wh.mid));
-  document.getElementById('value-water').textContent = f.str(f.water(r.ml.mid));
+  document.getElementById('value-water').textContent = `≤ ${f.str(f.water(r.ml.mid))}`;
   document.getElementById('value-carbon').textContent = co2(r.g.mid);
 
   for (const key of SHOWN) {
     const step = STEPS.find((s) => s.key === key);
     const body = document.querySelector(`[data-est="${key}"] .est-body`);
+    const x = extras(key, r);
     body.innerHTML = `
       <div class="est-text">
         <p>${pick(step.body)}</p>
@@ -75,10 +84,22 @@ export function fillExplainer(r) {
       <div class="your-numbers">
         <p class="working-label">${t('workingLabel')}</p>
         <div class="calc">${calculation(key, r)}</div>
-        <p class="est-range">${extras(key, r).range}</p>
-        <p class="est-compare">${extras(key, r).compare}</p>
+        <p class="est-range">${x.range}</p>
+        <p class="est-compare">${x.compare}</p>
+        <p class="est-dc">${x.dc}</p>
       </div>`;
   }
+}
+
+/** "What this bill can't count": words, not numbers. */
+export function fillUncountable() {
+  const u = UNCOUNTABLE;
+  document.getElementById('uncountable-intro').textContent = pick(u.intro);
+  document.getElementById('uncountable-items').innerHTML = u.items
+    .map((it) => `<div class="uncountable-item" data-key="${it.key}"><h3>${pick(it.title)}</h3><p>${pick(it.text)}</p></div>`)
+    .join('');
+  document.getElementById('uncountable-more').textContent = pick(u.more);
+  document.getElementById('uncountable-question').textContent = pick(u.question);
 }
 
 /** References cited only at runtime (none on this page). */

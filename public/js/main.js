@@ -4,12 +4,19 @@
 // time. Plus the language and text-size switches and the kiosk idle reset.
 import { createChat } from './chat.js';
 import { renderTokens, clearTokens } from './tokens.js';
-import { fillExplainer } from './explainer.js';
+import { fillExplainer, fillUncountable } from './explainer.js';
 import { renderReceipt, initPrinting, clearReceipt } from './bill.js';
 import { calculate } from './calculate.js';
 import { initKiosk } from './kiosk.js';
 import { initControls, onLangChange, resetLang, resetTextSize, getLang } from './i18n.js';
 import { getVisit, clearVisit } from './store.js';
+import { loadAI } from './ai.js';
+
+// Start downloading and preparing the AI as soon as the page opens, so it
+// is ready by the time the first visitor asks. (Cached after the first time.)
+loadAI().catch(() => {
+  /* the chat shows sample answers and says why */
+});
 
 const $ = (id) => document.getElementById(id);
 const costBar = $('see-cost');
@@ -58,6 +65,7 @@ function renderCost() {
   const result = calculate(turns);
   renderReceipt(turns, result);
   fillExplainer(result);
+  fillUncountable();
   $('ask-another').hidden = remaining <= 0;
   $('bill-ask').hidden = remaining <= 0;
   return renderTokens(turns);

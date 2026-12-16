@@ -137,3 +137,9 @@ export function dateTime(d = new Date()) {
   const month = d.toLocaleString('en-GB', { month: 'short' });
   return `${pad(d.getDate())} ${month} ${d.getFullYear()}, ${time}`;
 }
+
+/** A download size: "480 MB", "1.2 GB". */
+export function bytes(n) {
+  if (n >= 1e9) return `${sig(n / 1e9, 2)} GB`;
+  return `${sig(n / 1e6, 2)} MB`;
+}

@@ -1,7 +1,9 @@
-// How the AI reads your text: the tokens. Counts always come from the AI provider's usage data.
-// The visual split into pieces uses OpenAI's o200k tokenizer, bundled
-// locally: exact for OpenAI models, an honest approximation for others.
+// How the AI reads your text: the tokens. Counts come from the model itself.
+// The pieces shown are cut by the model's own tokenizer (ai.js); if it
+// cannot load (no internet for the first download), OpenAI's o200k
+// tokenizer, bundled locally, gives an honest approximation.
 import { CONFIG } from './config.js';
+import { tokenizeAI } from './ai.js';
 import { TEXT, TOKEN_EXAMPLES } from './content.js';
 import { int } from './format.js';
 import { t, pick } from './i18n.js';
@@ -16,7 +18,7 @@ function encoder() {
 
 export async function countTokens(text) {
   if (!text) return 0;
-  return (await encoder()).encode(text).length;
+  return (await split(text)).length;
 }
 
 // Approximation of a whole request: instructions + every message + a few
@@ -29,7 +31,16 @@ export async function countConversation(system, messages) {
 
 /** Split text into token strings. Characters split across tokens (some
  *  emoji, accented letters) are merged into one piece so nothing shows as "�". */
+let approximate = false; // true once the fallback tokenizer was used
 async function split(text) {
+  try {
+    return await tokenizeAI(text);
+  } catch {
+    approximate = true;
+    return splitFallback(text);
+  }
+}
+async function splitFallback(text) {
   const enc = await encoder();
   const ids = enc.encode(text);
   const pieces = [];
@@ -135,8 +146,7 @@ export async function renderTokens(turns) {
     inFrag.append(q.el);
 
     const a = await group('', turn.answer || ' ');
-    const hidden = turn.thinking ? t('hiddenThinking', { c: int(turn.thinking) }) : '';
-    a.el.firstChild.textContent = t('groupA', { n: int(turn.number), c: int(turn.output) }) + hidden;
+    a.el.firstChild.textContent = t('groupA', { n: int(turn.number), c: int(turn.output) });
     outFrag.append(a.el);
   }
   if (version !== renderVersion) return; // a newer render (or a reset) started
@@ -156,7 +166,7 @@ export async function renderTokens(turns) {
   // How honest is the split?
   const anySample = turns.some((x) => !x.live);
   const allSample = turns.every((x) => !x.live);
-  let splitNote = pick(CONFIG.provider === 'openai' ? TEXT.splitExact : TEXT.splitApprox);
+  let splitNote = pick(approximate ? TEXT.splitApprox : TEXT.splitExact);
   if (allSample) splitNote = pick(TEXT.splitSample);
   else if (anySample) splitNote += ` ${t('footSample')}`;
   $('split-note').textContent = splitNote;

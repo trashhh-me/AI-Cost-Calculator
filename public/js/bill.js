@@ -1,13 +1,11 @@
-// The bill: a thermal-paper receipt with three lines (electricity, water,
-// carbon), calculated from the exact token counts and the coefficients in
-// config.js, printed with a short paper-feed animation when it appears.
-import { STEPS } from './content.js';
+// The bill: a thermal-paper receipt. Jameen (electricity), Jal (water) and
+// Jungle (carbon) for this computer, from the measured time and the
+// coefficients in config.js, then the same answer in a data centre for
+// comparison. Printed with a short paper-feed animation when it appears.
 import { escapeHTML } from './markdown.js';
 import * as f from './format.js';
-import { t, pick } from './i18n.js';
+import { t } from './i18n.js';
 import { comparisons } from './calculate.js';
-
-const name = (key) => pick(STEPS.find((s) => s.key === key).name);
 
 const $ = (id) => document.getElementById(id);
 let printedVersion = -1;
@@ -25,6 +23,7 @@ export function renderReceipt(turns, r) {
   const c = comparisons(r);
   const question = turns[turns.length - 1]?.question || '';
   const short = question.length > 60 ? `${question.slice(0, 57)}…` : question;
+  const dc = r.dataCentre;
 
   $('thermal-receipt').innerHTML = `
     <header class="receipt-header">
@@ -34,10 +33,16 @@ export function renderReceipt(turns, r) {
     </header>
     <hr class="receipt-divider">
     ${line(t('tokensInOut'), `${f.int(r.input)} / ${f.int(r.output)}`)}
+    ${line(t('timeOnComputer'), t('nSeconds', { s: f.seconds(r.seconds) }))}
     <hr class="receipt-divider">
-    ${line(name('electricity'), f.str(f.energy(r.wh.mid)), { id: 'receipt-wh', resource: 'electricity', sub: t('analogy.phone', { v: c.phone }) })}
-    ${line(name('water'), f.str(f.water(r.ml.mid)), { id: 'receipt-ml', resource: 'water', sub: t(c.water.key, { v: c.water.value }) })}
-    ${line(name('carbon'), `${f.str(f.carbon(r.g.mid))} CO₂e`, { id: 'receipt-co2', resource: 'carbon', sub: t('analogy.car', { v: c.car, cite: '' }) })}
+    ${line(t('r.jameen'), f.str(f.energy(r.wh.mid)), { id: 'receipt-wh', resource: 'electricity', sub: t('analogy.led', { v: c.led }) })}
+    ${line(t('r.jal'), `≤ ${f.str(f.water(r.ml.mid))}`, { id: 'receipt-ml', resource: 'water', sub: t(c.water.key, { v: c.water.value }) })}
+    ${line(t('r.jungle'), `${f.str(f.carbon(r.g.mid))} CO₂e`, { id: 'receipt-co2', resource: 'carbon', sub: t('analogy.tree', { v: c.tree }) })}
+    <hr class="receipt-divider">
+    <p class="receipt-compare-title">${t('r.dcTitle')}</p>
+    ${line(t('electricity'), f.str(f.energy(dc.wh)), { cls: 'receipt-line--dc' })}
+    ${line(t('water'), f.str(f.water(dc.ml)), { cls: 'receipt-line--dc' })}
+    ${line(t('carbon'), `${f.str(f.carbon(dc.g))} CO₂e`, { cls: 'receipt-line--dc' })}
     <hr class="receipt-divider">
     <footer class="receipt-footer">
       <p>${t('receiptFoot')}</p>
@@ -45,7 +50,7 @@ export function renderReceipt(turns, r) {
 
   // The small receipt in the card under the answer
   $('mini-electricity').textContent = f.str(f.energy(r.wh.mid));
-  $('mini-water').textContent = f.str(f.water(r.ml.mid));
+  $('mini-water').textContent = `≤ ${f.str(f.water(r.ml.mid))}`;
   $('mini-carbon').textContent = `${f.str(f.carbon(r.g.mid))} CO₂e`;
 }
 

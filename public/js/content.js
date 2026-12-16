@@ -22,7 +22,7 @@ export const REFERENCE_GROUPS = [
   { key: 'electricity', label: { en: 'Electricity', ne: 'बिजुली' } },
   { key: 'water', label: { en: 'Water', ne: 'पानी' } },
   { key: 'carbon', label: { en: 'Carbon', ne: 'कार्बन' } },
-  { key: 'money', label: { en: 'Money', ne: 'पैसा' } },
+  { key: 'ai', label: { en: 'The AI on this computer', ne: 'यो कम्प्युटरको एआई' } },
   { key: 'scale', label: { en: 'The bigger picture', ne: 'ठूलो तस्बिर' } },
   { key: 'comparisons', label: { en: 'Everyday comparisons', ne: 'दैनिक जीवनसँग तुलना' } },
 ];
@@ -134,6 +134,36 @@ export const REFERENCES = [
     },
   },
   {
+    id: 'macknick-2012',
+    group: 'water',
+    short: 'Macknick et al., 2012',
+    authors: 'Macknick, J., Newmark, R., Heath, G., & Hallett, K. C. (NREL)',
+    date: '2012',
+    title: 'Operational water consumption and withdrawal factors for electricity generating technologies: a review of existing literature',
+    publisher: 'Environmental Research Letters 7, 045802',
+    url: 'https://doi.org/10.1088/1748-9326/7/4/045802',
+    kind: 'Peer-reviewed review',
+    usedFor: {
+      en: 'Water consumed by hydropower, mostly evaporation from reservoirs: median 4,491 gallons per MWh (about 17 L per kWh). Run-of-river plants, without a large reservoir, lose far less.',
+      ne: 'जलविद्युत्ले खपत गर्ने पानी, प्रायः जलाशयबाट हुने वाष्पीकरण: मध्यक प्रति MWh ४,४९१ ग्यालन (प्रति kWh करिब १७ L)। ठूलो जलाशय नभएका नदी-प्रवाही आयोजनामा यो धेरै कम हुन्छ।',
+    },
+  },
+  {
+    id: 'ipcc-2014',
+    group: 'carbon',
+    short: 'IPCC, 2014',
+    authors: 'Schlömer, S., et al. (IPCC Working Group III)',
+    date: '2014',
+    title: 'Annex III: Technology-specific cost and performance parameters, in Climate Change 2014: Mitigation of Climate Change (AR5)',
+    publisher: 'Cambridge University Press',
+    url: 'https://www.ipcc.ch/report/ar5/wg3/',
+    kind: 'Intergovernmental assessment',
+    usedFor: {
+      en: 'Life-cycle emissions of hydropower: median 24 g CO₂e per kWh (building dams, tunnels and lines, and the reservoir). The range is very wide; some tropical reservoirs emit far more.',
+      ne: 'जलविद्युत्को जीवनचक्र उत्सर्जन: मध्यक प्रति kWh २४ g CO₂e (बाँध, सुरुङ, लाइन बनाउँदा र जलाशयबाट)। दायरा निकै फराकिलो छ; केही उष्ण जलाशयले धेरै बढी उत्सर्जन गर्छन्।',
+    },
+  },
+  {
     id: 'ember-2026',
     group: 'carbon',
     short: 'Ember, 2026',
@@ -148,51 +178,9 @@ export const REFERENCES = [
       ne: '२०२५ मा बिजुलीको कार्बन तीव्रता: विश्व औसत प्रति kWh ४५८ g CO₂e; युरोपेली संघ २१०; अमेरिका ३८४; चीन ५२५।',
     },
   },
-  {
-    id: 'anthropic-pricing',
-    group: 'money',
-    short: 'Anthropic pricing, 2026',
-    authors: 'Anthropic',
-    date: 'Retrieved September 2026',
-    title: 'Claude API pricing',
-    publisher: 'Anthropic',
-    url: 'https://platform.claude.com/docs/en/about-claude/pricing',
-    kind: 'Official price list',
-    usedFor: {
-      en: 'Per-token prices for Claude models.',
-      ne: 'Claude मोडेलहरूको प्रति टोकन मूल्य।',
-    },
-  },
-  {
-    id: 'openai-pricing',
-    group: 'money',
-    short: 'OpenAI pricing, 2026',
-    authors: 'OpenAI',
-    date: 'October 2026',
-    title: 'API pricing',
-    publisher: 'OpenAI',
-    url: 'https://openai.com/api/pricing/',
-    kind: 'Official price list',
-    usedFor: {
-      en: 'Per-token prices for OpenAI models.',
-      ne: 'OpenAI मोडेलहरूको प्रति टोकन मूल्य।',
-    },
-  },
-  {
-    id: 'google-pricing',
-    group: 'money',
-    short: 'Google pricing, 2026',
-    authors: 'Google',
-    date: 'September 2026',
-    title: 'Gemini Developer API pricing',
-    publisher: 'Google AI for Developers',
-    url: 'https://ai.google.dev/gemini-api/docs/pricing',
-    kind: 'Official price list',
-    usedFor: {
-      en: 'Per-token prices for Gemini models.',
-      ne: 'Gemini मोडेलहरूको प्रति टोकन मूल्य।',
-    },
-  },
+
+
+
   {
     id: 'iea-2025',
     group: 'scale',
@@ -239,6 +227,51 @@ export const REFERENCES = [
     },
   },
   {
+    id: 'qwen-2024',
+    group: 'ai',
+    short: 'Qwen Team, 2024',
+    authors: 'Qwen Team (Alibaba)',
+    date: 'December 2024',
+    title: 'Qwen2.5 Technical Report',
+    publisher: 'arXiv:2412.15115; models released under the Apache 2.0 licence',
+    url: 'https://arxiv.org/abs/2412.15115',
+    kind: 'Open-weight model',
+    usedFor: {
+      en: 'The AI answering here: Qwen 2.5 Instruct, 1.5 billion parameters (or 0.5 billion on computers without WebGPU). It runs inside the browser, on this computer.',
+      ne: 'यहाँ उत्तर दिने एआई: Qwen 2.5 Instruct, १.५ अर्ब प्यारामिटर (WebGPU नभएका कम्प्युटरमा ०.५ अर्ब)। यो ब्राउजरभित्र, यही कम्प्युटरमा चल्छ।',
+    },
+  },
+  {
+    id: 'transformers-js',
+    group: 'ai',
+    short: 'Hugging Face, transformers.js',
+    authors: 'Hugging Face',
+    date: '2025 (version 3)',
+    title: 'Transformers.js: state-of-the-art machine learning for the web',
+    publisher: 'Hugging Face (Apache 2.0 licence)',
+    url: 'https://huggingface.co/docs/transformers.js',
+    kind: 'Open-source software',
+    usedFor: {
+      en: 'Runs the model in the browser and counts its tokens exactly, with its own tokenizer.',
+      ne: 'मोडेललाई ब्राउजरमा चलाउँछ, र यसकै टोकनाइजरले टोकन ठ्याक्कै गन्छ।',
+    },
+  },
+  {
+    id: 'eea-tree',
+    group: 'comparisons',
+    short: 'European Environment Agency',
+    authors: 'European Environment Agency',
+    date: '2012',
+    title: 'Trees help tackle climate change',
+    publisher: 'EEA',
+    url: 'https://www.eea.europa.eu/articles/forests-health-and-climate-change/key-facts/trees-help-tackle-climate-change',
+    kind: 'Government agency',
+    usedFor: {
+      en: 'A mature tree absorbs about 22 kg of CO₂ a year: used to turn carbon into “a tree’s work”.',
+      ne: 'एउटा परिपक्व रूखले वर्षमा करिब २२ kg CO₂ सोस्छ: कार्बनलाई “रूखको काम” मा बदल्न प्रयोग गरिएको।',
+    },
+  },
+  {
     id: 'epa-vehicle',
     group: 'comparisons',
     short: 'US EPA',
@@ -266,32 +299,30 @@ export const STEPS = [
   {
     key: 'electricity',
     name: { en: 'Electricity', ne: 'बिजुली' },
-    headline: { en: 'Where the electricity goes', ne: 'बिजुली कहाँ खर्च हुन्छ' },
+    headline: { en: 'Jameen: where the electricity comes from', ne: 'जमिन: बिजुली कहाँबाट आउँछ' },
     body: {
-      en: 'Computer chips in a data center read your question and write the answer, one token at a time. We count your tokens and multiply by the energy each one needs. Writing a token takes more energy than reading one.',
-      ne: 'डेटा सेन्टरका कम्प्युटर चिपहरूले तपाईंको प्रश्न पढ्छन् र उत्तर एक-एक टोकन गरेर लेख्छन्। हामी तपाईंका टोकन गन्छौं, र एउटा टोकनलाई लाग्ने ऊर्जाले गुणा गर्छौं। टोकन पढ्नुभन्दा लेख्न बढी ऊर्जा लाग्छ।',
+      en: 'Your answer was worked out right here, on this laptop’s chips. The AI timed how long it worked, and we multiply that by the power a laptop draws while working hard. In Nepal almost all electricity is hydropower: rivers turned into dams, tunnels and power lines, built on someone’s land.',
+      ne: 'तपाईंको उत्तर यहीँ, यो ल्यापटपका चिपमा तयार भयो। एआईले आफूले काम गरेको समय नाप्यो, र हामी त्यसलाई मिहिनेत गर्दा ल्यापटपले खाने बिजुलीले गुणा गर्छौं। नेपालमा लगभग सबै बिजुली जलविद्युत् हो: नदीलाई बाँध, सुरुङ र बिजुलीका लाइनमा बदलिन्छ, कसै न कसैको जमिनमा।',
     },
     source: {
-      en: 'Epoch AI estimated that a typical ChatGPT answer of about 500 written tokens uses 0.3 Wh, so one written token is about 0.3 ÷ 500 = 0.0006 Wh. A 10,000-token prompt adds about 2.2 Wh, so one read token is about 0.00022 Wh. {{ref:epoch-2025}} The range comes from Google’s measured 0.24 Wh per prompt {{ref:google-2025}} and Jegham et al.’s 0.42 Wh. {{ref:jegham-2025}}',
-      ne: 'Epoch AI ले करिब ५०० लेखिएका टोकन भएको ChatGPT को सामान्य उत्तरमा ०.३ Wh लाग्ने अनुमान गर्‍यो, त्यसैले एउटा लेखिएको टोकन करिब ०.३ ÷ ५०० = ०.०००६ Wh हो। १०,००० टोकनको प्रश्नले करिब २.२ Wh थप्छ, त्यसैले एउटा पढिएको टोकन करिब ०.०००२२ Wh हो। {{ref:epoch-2025}} दायरा Google ले नापेको प्रति प्रश्न ०.२४ Wh {{ref:google-2025}} र Jegham र सहकर्मीहरूको ०.४२ Wh बाट लिइएको हो। {{ref:jegham-2025}}',
+      en: 'The working time is measured by the AI itself. 30 W is our assumption for a laptop working hard; a light laptop draws about 15 W and a powerful one 60 W, which sets the range. For comparison, a big data-centre AI uses about 0.0006 Wh per token it writes and 0.00022 Wh per token it reads. {{ref:epoch-2025}}',
+      ne: 'काम गरेको समय एआई आफैँले नाप्छ। मिहिनेत गरिरहेको ल्यापटपका लागि ३० W हाम्रो अनुमान हो; हलुका ल्यापटपले करिब १५ W र शक्तिशालीले ६० W खान्छ, दायरा यसैबाट हो। तुलनाका लागि, ठूलो डेटा-सेन्टर एआईले लेख्ने प्रति टोकन करिब ०.०००६ Wh र पढ्ने प्रति टोकन ०.०००२२ Wh खर्च गर्छ। {{ref:epoch-2025}}',
     },
     research: {
       en: [
-        'Median Gemini prompt: <b>0.24 Wh</b>, including the building’s overhead (PUE 1.09). Chips alone: 0.10 Wh. {{ref:google-2025}}',
-        'Typical ChatGPT query: about <b>0.3 Wh</b> (an estimate); 2.5 Wh with a very long input. {{ref:epoch-2025}}',
-        'Average ChatGPT query: <b>0.34 Wh</b>, says OpenAI’s CEO. Method not published. {{ref:altman-2025}}',
-        'Short GPT-4o query: <b>0.42 Wh</b>. Some “reasoning” models: over 33 Wh for a long prompt. {{ref:jegham-2025}}',
+        'A big data-centre AI, typical query: about <b>0.3 Wh</b> (an estimate). {{ref:epoch-2025}}',
+        'Median Gemini prompt: <b>0.24 Wh</b>, measured by Google. {{ref:google-2025}}',
+        'Data centres used <b>415 TWh</b> in 2024, about 1.5% of the world’s electricity, heading for 945 TWh by 2030. {{ref:iea-2025}}',
       ],
       ne: [
-        'Gemini को मध्यक प्रश्न: <b>०.२४ Wh</b>, भवनको अतिरिक्त खपत (PUE १.०९) सहित। चिप मात्रको: ०.१० Wh। {{ref:google-2025}}',
-        'ChatGPT को सामान्य प्रश्न: करिब <b>०.३ Wh</b> (अनुमान); धेरै लामो इनपुट भए २.५ Wh। {{ref:epoch-2025}}',
-        'ChatGPT को औसत प्रश्न: <b>०.३४ Wh</b>, OpenAI का प्रमुख कार्यकारीका अनुसार। विधि सार्वजनिक गरिएको छैन। {{ref:altman-2025}}',
-        'GPT-4o को छोटो प्रश्न: <b>०.४२ Wh</b>। केही “तर्क गर्ने” मोडेल: लामो प्रश्नमा ३३ Wh भन्दा बढी। {{ref:jegham-2025}}',
+        'ठूलो डेटा-सेन्टर एआईको सामान्य प्रश्न: करिब <b>०.३ Wh</b> (अनुमान)। {{ref:epoch-2025}}',
+        'Gemini को मध्यक प्रश्न: <b>०.२४ Wh</b>, Google ले नापेको। {{ref:google-2025}}',
+        'डेटा सेन्टरहरूले २०२४ मा <b>४१५ TWh</b>, विश्वको बिजुलीको करिब १.५%, खपत गरे; २०३० सम्म ९४५ TWh पुग्ने अनुमान। {{ref:iea-2025}}',
       ],
     },
     disagree: {
-      en: 'Studies differ in model, hardware, and whether they count just the chips or the whole building.',
-      ne: 'मोडेल, हार्डवेयर, र चिप मात्र गनिएको हो वा पूरै भवन भन्ने कुराले अध्ययनका नतिजा फरक पर्छन्।',
+      en: 'Per answer, a big data centre can be as efficient as a laptop, or more. The difference is scale: billions of questions a day, and where the rivers, land and power lines come from.',
+      ne: 'एउटा उत्तरमा ठूलो डेटा सेन्टर ल्यापटपजत्तिकै, वा त्योभन्दा बढी, कुशल हुन सक्छ। फरक मात्रामा छ: दिनमा अर्बौँ प्रश्न, र नदी, जमिन र बिजुलीका लाइन कहाँबाट आउँछन् भन्नेमा।',
     },
   },
   {
@@ -321,61 +352,59 @@ export const STEPS = [
   {
     key: 'water',
     name: { en: 'Water', ne: 'पानी' },
-    headline: { en: 'Water, counted twice', ne: 'पानी, दुई ठाउँमा गनिएको' },
+    headline: { en: 'Jal: water at the river', ne: 'जल: नदीको पानी' },
     body: {
-      en: 'Data centers use water to keep their chips cool, and power plants use water to make the electricity. We take your electricity and count both.',
-      ne: 'डेटा सेन्टरले चिप चिसो राख्न पानी प्रयोग गर्छ, र विद्युत् केन्द्रले बिजुली निकाल्न पानी प्रयोग गर्छ। हामी तपाईंको बिजुलीबाट दुवै गन्छौं।',
+      en: 'This laptop needs no cooling water; the water is at the power plant. Most of Nepal’s hydropower is run-of-river: the river passes through the turbines and flows on. Reservoirs lose some to the sky as evaporation. So we show a range, from nothing up to a reservoir’s share. Big data centres also drink water to cool their chips.',
+      ne: 'यो ल्यापटपलाई चिसो पार्न पानी चाहिँदैन; पानी विद्युत् केन्द्रमा हुन्छ। नेपालका धेरैजसो जलविद्युत् नदी-प्रवाही हुन्: नदी टर्बाइन भएर बगेर अघि जान्छ। जलाशयबाट भने केही पानी वाष्प भएर उड्छ। त्यसैले हामी शून्यदेखि जलाशयको हिस्सासम्मको दायरा देखाउँछौं। ठूला डेटा सेन्टरले चिप चिसो पार्न पनि पानी पिउँछन्।',
     },
     source: {
-      en: '1.15 mL per Wh is the cooling water Google measured across its data centers in 2025. {{ref:google-2025}} 3.142 mL per Wh is the average water US power plants use to make electricity. {{ref:li-2023}}',
-      ne: 'प्रति Wh १.१५ mL Google ले २०२५ मा आफ्ना डेटा सेन्टरमा नापेको चिसो पार्ने पानी हो। {{ref:google-2025}} प्रति Wh ३.१४२ mL अमेरिकी विद्युत् केन्द्रहरूले बिजुली निकाल्न खर्चिने औसत पानी हो। {{ref:li-2023}}',
+      en: '0 mL per Wh for run-of-river plants; up to 17 mL per Wh, the median for hydropower worldwide, mostly evaporation from reservoirs. {{ref:macknick-2012}} For the data centre: 1.15 mL per Wh for cooling {{ref:google-2025}} plus 3.142 mL per Wh at US power plants. {{ref:li-2023}}',
+      ne: 'नदी-प्रवाही आयोजनामा प्रति Wh ० mL; बढीमा प्रति Wh १७ mL, विश्वभरका जलविद्युत्को मध्यक, प्रायः जलाशयको वाष्पीकरण। {{ref:macknick-2012}} डेटा सेन्टरका लागि: चिसो पार्न प्रति Wh १.१५ mL {{ref:google-2025}} र अमेरिकी विद्युत् केन्द्रमा प्रति Wh ३.१४२ mL। {{ref:li-2023}}',
     },
     research: {
       en: [
         'Median Gemini prompt: <b>0.26 mL</b>, on-site cooling only. {{ref:google-2025}}',
-        'Average ChatGPT query: about <b>0.32 mL</b>. Method not published. {{ref:altman-2025}}',
         'Power plants add <b>3.1 L per kWh</b> on the U.S. grid. On that basis GPT-3 used a 500 mL bottle per 10–50 answers. {{ref:li-2023}}',
         'Including making the hardware: <b>45 mL</b> per 400-token reply (Mistral Large 2). {{ref:mistral-2025}}',
       ],
       ne: [
         'Gemini को मध्यक प्रश्न: <b>०.२६ mL</b>, डेटा सेन्टरभित्र चिसो पार्ने पानी मात्र। {{ref:google-2025}}',
-        'ChatGPT को औसत प्रश्न: करिब <b>०.३२ mL</b>। विधि सार्वजनिक गरिएको छैन। {{ref:altman-2025}}',
         'अमेरिकी ग्रिडमा विद्युत् केन्द्रहरूले प्रति kWh <b>३.१ L</b> थप्छन्। यही आधारमा GPT-3 ले हरेक १०–५० उत्तरमा ५०० mL को एक बोतल पानी खर्च गर्‍यो। {{ref:li-2023}}',
         'हार्डवेयर बनाउँदाको खपत समेत: ४०० टोकनको एउटा उत्तरमा <b>४५ mL</b> (Mistral Large 2)। {{ref:mistral-2025}}',
       ],
     },
     disagree: {
-      en: 'Estimates differ a hundredfold depending on what is counted, and where and when the model runs.',
-      ne: 'के-के गनिन्छ, र मोडेल कहाँ र कहिले चल्छ भन्ने आधारमा अनुमान सय गुणासम्म फरक पर्छन्।',
+      en: 'A litre is not a river. These numbers cannot show a river that no longer reaches its village.',
+      ne: 'एक लिटर भनेको नदी होइन। गाउँसम्म नपुग्ने भएको नदी यी अङ्कले देखाउन सक्दैनन्।',
     },
   },
   {
     key: 'carbon',
     name: { en: 'Carbon', ne: 'कार्बन' },
-    headline: { en: 'It depends on the grid', ne: 'कुन ग्रिड, त्यसैमा भर' },
+    headline: { en: 'Jungle: carbon, in a tree’s time', ne: 'जङ्गल: कार्बन, रूखको समयमा' },
     body: {
-      en: 'Making electricity releases carbon dioxide. How much depends on how the power is made: coal releases a lot, sun, wind and water very little. We use the world average.',
-      ne: 'बिजुली निकाल्दा कार्बन डाइअक्साइड निस्कन्छ। कति निस्कन्छ भन्ने कुरा बिजुली कसरी निकालियो भन्नेमा भर पर्छ: कोइलाले धेरै, घाम, हावा र पानीले धेरै कम। हामी विश्वको औसत प्रयोग गर्छौं।',
+      en: 'Hydropower burns no fuel, but building dams, tunnels and power lines takes cement and steel, and clears forest. Spread over a plant’s life, that is about 24 g of CO₂ for every kWh. We turn your carbon into time: how long one tree would take to absorb it again.',
+      ne: 'जलविद्युत्ले इन्धन बाल्दैन, तर बाँध, सुरुङ र बिजुलीका लाइन बनाउन सिमेन्ट र फलाम लाग्छ, र जङ्गल फँडानी हुन्छ। आयोजनाको पूरै आयुमा बाँड्दा प्रति kWh करिब २४ g CO₂ हुन्छ। हामी तपाईंको कार्बनलाई समयमा बदल्छौं: एउटा रूखले त्यसलाई फेरि सोस्न कति समय लगाउँछ।',
     },
     source: {
-      en: '0.458 g per Wh is the world-average carbon intensity of electricity in 2025, from the energy think tank Ember. Cleaner grids are lower (EU 0.21), coal-heavy ones higher (China 0.525); those set the range. {{ref:ember-2026}}',
-      ne: 'प्रति Wh ०.४५८ g ऊर्जा अनुसन्धान संस्था Ember का अनुसार २०२५ मा विश्वको औसत बिजुलीको कार्बन तीव्रता हो। सफा ग्रिड कम (युरोपेली संघ ०.२१), कोइलामा निर्भर ग्रिड बढी (चीन ०.५२५) हुन्छन्; दायरा यिनैबाट हो। {{ref:ember-2026}}',
+      en: '24 g CO₂e per kWh is the median life-cycle figure for hydropower. {{ref:ipcc-2014}} A mature tree absorbs about 22 kg of CO₂ a year. {{ref:eea-tree}} For the data centre: the world-average grid, 458 g per kWh. {{ref:ember-2026}}',
+      ne: 'प्रति kWh २४ g CO₂e जलविद्युत्को जीवनचक्र मध्यक हो। {{ref:ipcc-2014}} एउटा परिपक्व रूखले वर्षमा करिब २२ kg CO₂ सोस्छ। {{ref:eea-tree}} डेटा सेन्टरका लागि: विश्वको औसत ग्रिड, प्रति kWh ४५८ g। {{ref:ember-2026}}',
     },
     research: {
       en: [
         'Grid average in 2025: world <b>458 g</b> CO₂e per kWh; EU 210; U.S. 384; China 525. {{ref:ember-2026}}',
-        'Median Gemini prompt: <b>0.03 g</b>, counting Google’s clean-energy contracts. {{ref:google-2025}}',
+        'Hydropower’s life cycle: median <b>24 g</b> per kWh, but some reservoirs emit far more. {{ref:ipcc-2014}}',
         'Including making the hardware: <b>1.14 g</b> per 400-token reply (Mistral Large 2). {{ref:mistral-2025}}',
       ],
       ne: [
         '२०२५ को ग्रिड औसत: विश्व प्रति kWh <b>४५८ g</b> CO₂e; युरोपेली संघ २१०; अमेरिका ३८४; चीन ५२५। {{ref:ember-2026}}',
-        'Gemini को मध्यक प्रश्न: <b>०.०३ g</b>, Google का स्वच्छ ऊर्जा सम्झौता गनेर। {{ref:google-2025}}',
+        'जलविद्युत्को जीवनचक्र: मध्यक प्रति kWh <b>२४ g</b>, तर केही जलाशयले धेरै बढी उत्सर्जन गर्छन्। {{ref:ipcc-2014}}',
         'हार्डवेयर बनाउँदाको उत्सर्जन समेत: ४०० टोकनको एउटा उत्तरमा <b>१.१४ g</b> (Mistral Large 2)। {{ref:mistral-2025}}',
       ],
     },
     disagree: {
-      en: 'Figures differ on accounting method, which grid is used, and whether hardware is included.',
-      ne: 'हिसाब गर्ने विधि, कुन ग्रिड, र हार्डवेयर गनिएको छ कि छैन भन्नेमा अङ्क फरक पर्छन्।',
+      en: 'A tree’s time is not a forest. The number cannot hold the plants, animals and people who lived in it.',
+      ne: 'रूखको समय भनेको जङ्गल होइन। त्यहाँ बस्ने बोटबिरुवा, जनावर र मानिस यो अङ्कमा अटाउँदैनन्।',
     },
   },
   {
@@ -425,6 +454,45 @@ export const STEPS = [
   },
 ];
 
+/* What this bill can't count: after the readings. */
+export const UNCOUNTABLE = {
+  intro: {
+    en: 'This forum asks whether losses like these can be counted at all, and whether they should be. We did not try.',
+    ne: 'यो मञ्चले सोध्छ: यस्ता क्षति गन्न सकिन्छ कि सकिँदैन, र गन्नु पर्छ कि पर्दैन। हामीले गन्ने प्रयास गरेनौं।',
+  },
+  items: [
+    {
+      key: 'jal',
+      title: { en: 'Jal', ne: 'जल' },
+      text: {
+        en: 'A river that no longer reaches its village. Fish that cannot swim past a dam. Ghats and fields under a reservoir.',
+        ne: 'गाउँसम्म नपुग्ने भएको नदी। बाँध नाघ्न नसक्ने माछा। जलाशयमुनि डुबेका घाट र खेत।',
+      },
+    },
+    {
+      key: 'jungle',
+      title: { en: 'Jungle', ne: 'जङ्गल' },
+      text: {
+        en: 'Forest cleared for roads, tunnels and power lines. The plants, animals and medicines that lived there, and the people who gathered from it.',
+        ne: 'सडक, सुरुङ र बिजुलीका लाइनका लागि फँडानी भएको जङ्गल। त्यहाँका बोटबिरुवा, जनावर र जडीबुटी, र त्यहाँबाट जीविका चलाउने मानिस।',
+      },
+    },
+    {
+      key: 'jameen',
+      title: { en: 'Jameen', ne: 'जमिन' },
+      text: {
+        en: 'Land taken for dams, towers and data centres. Who was asked? Who said yes, who said no, and who was never asked?',
+        ne: 'बाँध, टावर र डेटा सेन्टरका लागि लिइएको जमिन। कसलाई सोधियो? कसले हुन्छ भन्यो, कसले भन्यो हुँदैन, र कसलाई कहिल्यै सोधिएन?',
+      },
+    },
+  ],
+  more: {
+    en: 'Also not on the bill: the metals in the chips, mined far away; the workers who label the data AI learns from; the loans that build the dams, repaid by the next generation.',
+    ne: 'यो बिलमा यी पनि छैनन्: टाढा खानीबाट निकालिएका चिपका धातु; एआईले सिक्ने डेटा छुट्याउने कामदार; बाँध बनाउने ऋण, जुन अर्को पुस्ताले तिर्छ।',
+  },
+  question: { en: 'Who pays, and who decides?', ne: 'कसले तिर्छ, र कसले निर्णय गर्छ?' },
+};
+
 /* The closing thought, after the last reading. */
 export const CLOSING = {
   en: 'Use it on purpose: ask for what you need, and pick a smaller model when it will do.',
@@ -433,10 +501,16 @@ export const CLOSING = {
 
 /* ---------------- Token texts ---------------- */
 
-export const TOKEN_EXAMPLES = { en: 'I love pancakes!', ne: 'मलाई प्यानकेक मन पर्छ!' };
+export const TOKEN_EXAMPLES = { en: 'Water, forest and land.', ne: 'जल, जङ्गल र जमिन।' };
 
 export const TEXT = {
-  splitExact: { en: 'Split by OpenAI’s tokenizer. Counts are exact.', ne: 'OpenAI को टोकनाइजरले टुक्र्याइएको। सङ्ख्या ठ्याक्कै हो।' },
-  splitApprox: { en: 'Approximate split. Counts are exact.', ne: 'टुक्रा अनुमानित हुन्। सङ्ख्या ठ्याक्कै हो।' },
+  splitExact: {
+    en: 'Cut by this AI’s own tokenizer (Qwen 2.5). Counts are exact.',
+    ne: 'यही एआईको आफ्नै टोकनाइजर (Qwen 2.5) ले टुक्र्याएको। सङ्ख्या ठ्याक्कै हो।',
+  },
+  splitApprox: {
+    en: 'Approximate split (OpenAI’s tokenizer, because this AI’s own could not load).',
+    ne: 'अनुमानित टुक्रा (यो एआईको आफ्नै टोकनाइजर लोड नभएकाले OpenAI को टोकनाइजर)।',
+  },
   splitSample: { en: 'Sample answer: counted on this computer.', ne: 'नमुना उत्तर: यही कम्प्युटरमा गनिएको।' },
 };
