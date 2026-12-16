@@ -3,7 +3,7 @@
 An interactive exhibit, in English and Nepali, for **Jal, Jungle, Jameen:
 Common Futures Forum 2026** (photo.circle and Indigenous Without Borders,
 Patan, 17–20 December 2026). Visitors ask an AI a question, get a streamed
-answer, and see what it used: **Jameen** (electricity), **Jal** (water) and
+answer, and see what it used: **Bijuli** (electricity), **Jal** (water) and
 **Jungle** (carbon), next to what a big data-centre AI would have used. A last
 section, "What this bill can't count", names what numbers leave out.
 
@@ -72,7 +72,7 @@ All coefficients are in `public/js/config.js`; all citations are in
 - **Tokens**: exact, counted by the model's own tokenizer (the input
   includes the hidden instruction and the earlier conversation).
 - **Working time**: measured by the AI for each answer.
-- **Jameen · electricity** = seconds × 30 W (ASSUMPTION: a laptop working
+- **Bijuli · electricity** = seconds × 30 W (ASSUMPTION: a laptop working
   hard; range 15 W to 60 W).
 - **Jal · water** = Wh × 0 to 17 mL. Nepal's electricity is almost all
   hydropower. Run-of-river plants return the water (0); reservoirs lose some

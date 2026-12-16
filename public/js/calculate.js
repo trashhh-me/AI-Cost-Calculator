@@ -20,7 +20,7 @@ export function calculate(turns) {
   const output = turns.reduce((s, t) => s + t.output, 0);
   const seconds = turns.reduce((s, t) => s + (t.seconds || 0), 0);
 
-  // Jameen: electricity on this computer
+  // Bijuli: electricity on this computer
   const wh = {
     low: (seconds * device.lowWatts) / 3600,
     mid: (seconds * device.watts) / 3600,

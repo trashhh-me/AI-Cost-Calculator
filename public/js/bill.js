@@ -1,4 +1,4 @@
-// The bill: a thermal-paper receipt. Jameen (electricity), Jal (water) and
+// The bill: a thermal-paper receipt. Bijuli (electricity), Jal (water) and
 // Jungle (carbon) for this computer, from the measured time and the
 // coefficients in config.js, then the same answer in a data centre for
 // comparison. Printed with a short paper-feed animation when it appears.
@@ -35,7 +35,7 @@ export function renderReceipt(turns, r) {
     ${line(t('tokensInOut'), `${f.int(r.input)} / ${f.int(r.output)}`)}
     ${line(t('timeOnComputer'), t('nSeconds', { s: f.seconds(r.seconds) }))}
     <hr class="receipt-divider">
-    ${line(t('r.jameen'), f.str(f.energy(r.wh.mid)), { id: 'receipt-wh', resource: 'electricity', sub: t('analogy.led', { v: c.led }) })}
+    ${line(t('r.bijuli'), f.str(f.energy(r.wh.mid)), { id: 'receipt-wh', resource: 'electricity', sub: t('analogy.led', { v: c.led }) })}
     ${line(t('r.jal'), `≤ ${f.str(f.water(r.ml.mid))}`, { id: 'receipt-ml', resource: 'water', sub: t(c.water.key, { v: c.water.value }) })}
     ${line(t('r.jungle'), `${f.str(f.carbon(r.g.mid))} CO₂e`, { id: 'receipt-co2', resource: 'carbon', sub: t('analogy.tree', { v: c.tree }) })}
     <hr class="receipt-divider">

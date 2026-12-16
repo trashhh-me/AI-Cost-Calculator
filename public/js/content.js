@@ -299,7 +299,7 @@ export const STEPS = [
   {
     key: 'electricity',
     name: { en: 'Electricity', ne: 'बिजुली' },
-    headline: { en: 'Jameen: where the electricity comes from', ne: 'जमिन: बिजुली कहाँबाट आउँछ' },
+    headline: { en: 'Bijuli: where the electricity comes from', ne: 'बिजुली: कहाँबाट आउँछ' },
     body: {
       en: 'Your answer was worked out right here, on this laptop’s chips. The AI timed how long it worked, and we multiply that by the power a laptop draws while working hard. In Nepal almost all electricity is hydropower: rivers turned into dams, tunnels and power lines, built on someone’s land.',
       ne: 'तपाईंको उत्तर यहीँ, यो ल्यापटपका चिपमा तयार भयो। एआईले आफूले काम गरेको समय नाप्यो, र हामी त्यसलाई मिहिनेत गर्दा ल्यापटपले खाने बिजुलीले गुणा गर्छौं। नेपालमा लगभग सबै बिजुली जलविद्युत् हो: नदीलाई बाँध, सुरुङ र बिजुलीका लाइनमा बदलिन्छ, कसै न कसैको जमिनमा।',

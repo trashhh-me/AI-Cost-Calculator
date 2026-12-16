@@ -1,4 +1,4 @@
-// "How do we estimate this?": one fold-out block per reading (Jameen,
+// "How do we estimate this?": one fold-out block per reading (Bijuli,
 // Jal, Jungle), each with a plain explanation, the sum with the visitor's
 // own measured time, the same answer in a data centre, and the sources.
 import { CONFIG } from './config.js';
