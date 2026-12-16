@@ -454,43 +454,54 @@ export const STEPS = [
   },
 ];
 
-/* What this bill can't count: after the readings. */
-export const UNCOUNTABLE = {
+/* From one prompt to a data centre: after the readings. Figures from
+ * different studies, shown as rough sizes. */
+export const SCALE = {
   intro: {
-    en: 'This forum asks whether losses like these can be counted at all, and whether they should be. We did not try.',
-    ne: 'यो मञ्चले सोध्छ: यस्ता क्षति गन्न सकिन्छ कि सकिँदैन, र गन्नु पर्छ कि पर्दैन। हामीले गन्ने प्रयास गरेनौं।',
+    en: 'One prompt is tiny. But AI runs in data centres that answer billions of prompts, day and night. Here is your prompt scaled up, then what different studies have measured.',
+    ne: 'एउटा प्रश्न सानो हो। तर एआई दिनरात अर्बौँ प्रश्नको उत्तर दिने डेटा सेन्टरमा चल्छ। यहाँ तपाईंको प्रश्नलाई ठूलो मात्रामा हेरिएको छ, त्यसपछि विभिन्न अध्ययनले नापेका कुरा।',
   },
-  items: [
+  studies: [
     {
-      key: 'jal',
-      title: { en: 'Jal', ne: 'जल' },
+      figure: { en: '415 TWh', ne: '४१५ TWh' },
       text: {
-        en: 'A river that no longer reaches its village. Fish that cannot swim past a dam. Ghats and fields under a reservoir.',
-        ne: 'गाउँसम्म नपुग्ने भएको नदी। बाँध नाघ्न नसक्ने माछा। जलाशयमुनि डुबेका घाट र खेत।',
+        en: 'used by the world’s data centres in 2024, about 1.5% of all electricity. Expected to reach about 945 TWh by 2030, with AI the main driver. {{ref:iea-2025}}',
+        ne: 'विश्वका डेटा सेन्टरले २०२४ मा खपत गरेको, सबै बिजुलीको करिब १.५%। २०३० सम्म करिब ९४५ TWh पुग्ने अनुमान, जसको मुख्य कारण एआई हो। {{ref:iea-2025}}',
       },
     },
     {
-      key: 'jungle',
-      title: { en: 'Jungle', ne: 'जङ्गल' },
+      figure: { en: '4.4%', ne: '४.४%' },
       text: {
-        en: 'Forest cleared for roads, tunnels and power lines. The plants, animals and medicines that lived there, and the people who gathered from it.',
-        ne: 'सडक, सुरुङ र बिजुलीका लाइनका लागि फँडानी भएको जङ्गल। त्यहाँका बोटबिरुवा, जनावर र जडीबुटी, र त्यहाँबाट जीविका चलाउने मानिस।',
+        en: 'of all US electricity went to data centres in 2023 (176 TWh). Between 6.7% and 12% is expected by 2028. {{ref:lbnl-2024}}',
+        ne: 'अमेरिकाको सबै बिजुलीको यति भाग २०२३ मा डेटा सेन्टरमा गयो (१७६ TWh)। २०२८ सम्म ६.७% देखि १२% सम्म पुग्ने अनुमान छ। {{ref:lbnl-2024}}',
       },
     },
     {
-      key: 'jameen',
-      title: { en: 'Jameen', ne: 'जमिन' },
+      figure: { en: '281,000 m³', ne: '२,८१,००० m³' },
       text: {
-        en: 'Land taken for dams, towers and data centres. Who was asked? Who said yes, who said no, and who was never asked?',
-        ne: 'बाँध, टावर र डेटा सेन्टरका लागि लिइएको जमिन। कसलाई सोधियो? कसले हुन्छ भन्यो, कसले भन्यो हुँदैन, र कसलाई कहिल्यै सोधिएन?',
+        en: 'of water, and 20,400 tonnes of CO₂e: training one large model (Mistral Large 2) and 18 months of use, including the hardware. {{ref:mistral-2025}}',
+        ne: 'पानी, र २०,४०० टन CO₂e: एउटा ठूलो मोडेल (Mistral Large 2) लाई तालिम दिन र १८ महिना प्रयोग गर्न, हार्डवेयर समेत। {{ref:mistral-2025}}',
+      },
+    },
+    {
+      figure: { en: '5.4 million L', ne: '५४ लाख L' },
+      text: {
+        en: 'of water to train GPT-3, counting the power plants; about 700,000 L in the data centre itself. {{ref:li-2023}}',
+        ne: 'पानी GPT-3 को तालिममा, विद्युत् केन्द्र समेत गनेर; डेटा सेन्टरभित्र मात्र करिब ७,००,००० L। {{ref:li-2023}}',
+      },
+    },
+    {
+      figure: { en: '33×', ne: '३३ गुणा' },
+      text: {
+        en: 'less energy per prompt at Google within one year (May 2024 to May 2025). Each prompt gets cheaper, but the number of prompts keeps growing. {{ref:google-2025}}',
+        ne: 'कम ऊर्जा प्रति प्रश्न Google मा एक वर्षभित्र (मे २०२४ देखि मे २०२५)। हरेक प्रश्न सस्तो हुँदैछ, तर प्रश्नको सङ्ख्या बढ्दै छ। {{ref:google-2025}}',
       },
     },
   ],
-  more: {
-    en: 'Also not on the bill: the metals in the chips, mined far away; the workers who label the data AI learns from; the loans that build the dams, repaid by the next generation.',
-    ne: 'यो बिलमा यी पनि छैनन्: टाढा खानीबाट निकालिएका चिपका धातु; एआईले सिक्ने डेटा छुट्याउने कामदार; बाँध बनाउने ऋण, जुन अर्को पुस्ताले तिर्छ।',
+  note: {
+    en: 'Tentative: these studies use different methods, years and boundaries, so read them as rough sizes. Training a model and making its chips are not in your per-prompt numbers above.',
+    ne: 'अनुमानित: यी अध्ययनका विधि, वर्ष र सीमा फरक छन्, त्यसैले यिनलाई मोटामोटी आकार मात्र ठान्नुहोस्। माथिका तपाईंका प्रति-प्रश्न अङ्कमा मोडेलको तालिम र चिप बनाउने काम समावेश छैन।',
   },
-  question: { en: 'Who pays, and who decides?', ne: 'कसले तिर्छ, र कसले निर्णय गर्छ?' },
 };
 
 /* The closing thought, after the last reading. */

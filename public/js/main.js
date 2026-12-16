@@ -4,7 +4,7 @@
 // time. Plus the language and text-size switches and the kiosk idle reset.
 import { createChat } from './chat.js';
 import { renderTokens, clearTokens } from './tokens.js';
-import { fillExplainer, fillUncountable } from './explainer.js';
+import { fillExplainer, fillScale } from './explainer.js';
 import { renderReceipt, initPrinting, clearReceipt } from './bill.js';
 import { calculate } from './calculate.js';
 import { initKiosk } from './kiosk.js';
@@ -65,7 +65,7 @@ function renderCost() {
   const result = calculate(turns);
   renderReceipt(turns, result);
   fillExplainer(result);
-  fillUncountable();
+  fillScale(result);
   $('ask-another').hidden = remaining <= 0;
   $('bill-ask').hidden = remaining <= 0;
   return renderTokens(turns);
