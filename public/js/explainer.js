@@ -94,22 +94,20 @@ export function fillExplainer(r) {
 // ChatGPT alone gets about 2.5 billion prompts a day (OpenAI, July 2025).
 const PROMPTS_PER_DAY = 2.5e9;
 
-/** "From one prompt to a data centre": the visitor's prompt scaled up, then study figures. */
+/** "From one prompt to a data centre": the visitor's conversation scaled
+ *  up, written as a sum, then the study figures as a ruled list. */
 export function fillScale(r) {
   const dc = r.dataCentre;
   const n = PROMPTS_PER_DAY;
-  const big = (label, value) => `<div class="scale-figure"><strong>${value}</strong><span>${label}</span></div>`;
   document.getElementById('scale-intro').textContent = pick(SCALE.intro);
-  document.getElementById('scale-yours').innerHTML = `
-    <p class="scale-step">${t('scale.one', { v: f.str(f.energy(dc.wh)) })}</p>
-    <p class="scale-step">${t('scale.times', { n: t('n.2_5bn'), cite: cite('{{ref:openai-usage-2025}}') })}</p>
-    <div class="scale-figures">
-      ${big(t('scale.perDayElectricity'), f.str(f.energy(dc.wh * n)))}
-      ${big(t('scale.perDayWater'), f.str(f.water(dc.ml * n)))}
-      ${big(t('scale.perDayCarbon'), `${f.str(f.carbon(dc.g * n))} CO₂e`)}
-    </div>`;
+  document.getElementById('scale-yours').innerHTML =
+    line(t('scale.one'), f.str(f.energy(dc.wh))) +
+    line(t('scale.times', { n: t('n.2_5bn'), cite: cite('{{ref:openai-usage-2025}}') }), '') +
+    line(`= ${t('scale.perDayElectricity')}`, f.str(f.energy(dc.wh * n)), 'calc-total') +
+    line(`= ${t('scale.perDayWater')}`, f.str(f.water(dc.ml * n))) +
+    line(`= ${t('scale.perDayCarbon')}`, `${f.str(f.carbon(dc.g * n))} CO₂e`);
   document.getElementById('scale-studies').innerHTML = SCALE.studies
-    .map((s) => `<div class="scale-study"><strong>${pick(s.figure)}</strong><p>${cite(pick(s.text))}</p></div>`)
+    .map((s) => `<li class="scale-study"><span class="scale-figure">${pick(s.figure)}</span><span>${cite(pick(s.text))}</span></li>`)
     .join('');
   document.getElementById('scale-note').textContent = pick(SCALE.note);
 }

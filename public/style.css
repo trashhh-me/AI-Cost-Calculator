@@ -1185,21 +1185,16 @@ body:has(.chat-app[data-state='chat']) .subtitle {
   color: var(--pill-edge);
 }
 
-/* ---------- From one prompt to a data centre ---------- */
+/* ---------- From one prompt to a data centre ----------
+   Same language as the receipt band: plum heading, a written sum,
+   then the studies as a plain ruled list. */
 .scale {
   margin: 0 calc(50% - 50vw);
-  padding: 4.5rem max(var(--gutter), calc(50vw - 34rem));
-  background: #2c1210;
-  color: #fffbf7;
-}
-.scale .kicker {
-  color: #f7c9b5;
-}
-.scale .kicker::before {
-  background: var(--coral);
+  padding: 4.5rem max(var(--gutter), calc(50vw - 34rem)) 1rem;
 }
 .scale h2 {
   margin-top: 0.8rem;
+  color: var(--plum);
   font-size: var(--step-4);
   line-height: 1.05;
   text-transform: uppercase;
@@ -1209,93 +1204,52 @@ body:has(.chat-app[data-state='chat']) .subtitle {
 }
 .scale-intro {
   max-width: 40rem;
-  margin-top: 1rem;
+  margin-top: 0.8rem;
   font-size: var(--step-1);
-  color: #eadcd6;
+  color: var(--ink-soft);
 }
-.scale a {
-  color: #f7c9b5;
+.scale-subhead {
+  margin-top: 2.75rem;
+  color: var(--plum);
+  font-size: var(--step-1);
 }
-/* the visitor's prompt, times 2.5 billion */
 .scale-yours {
-  margin-top: 2.5rem;
-  padding: 1.75rem;
-  border-left: 6px solid var(--coral);
-  background: rgba(255, 255, 255, 0.06);
-}
-.scale-step + .scale-step {
-  margin-top: 0.4rem;
-  color: #eadcd6;
-}
-.scale-figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: 1.5rem;
-}
-.scale-figure strong {
-  display: block;
-  font-family: var(--mono);
-  font-size: var(--step-2);
-  color: #ffffff;
-}
-.scale-figure span {
-  font-size: var(--step--1);
-  color: #eadcd6;
-}
-.scale-studies-heading {
-  margin-top: 3rem;
-  font-size: var(--step-2);
+  max-width: 44rem;
+  margin-top: 0.75rem;
 }
 .scale-studies {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-top: 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--plum);
 }
 .scale-study {
-  padding: 1.4rem;
-  border-top: 6px solid #e9cba0;
-  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
 }
-.scale-study:nth-child(2) { border-color: #fbe38a; }
-.scale-study:nth-child(3) { border-color: #7cc0f5; }
-.scale-study:nth-child(4) { border-color: #93c8a8; }
-.scale-study:nth-child(5) { border-color: #b39ddb; }
-.scale-study strong {
+.scale-figure {
+  color: var(--plum);
   font-family: var(--mono);
-  font-size: var(--step-2);
-}
-.scale-study p {
-  margin-top: 0.5rem;
-  font-size: var(--step--1);
-  color: #eadcd6;
+  font-size: var(--step-1);
+  font-weight: 700;
 }
 .scale-note {
   max-width: 44rem;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   font-size: var(--step--1);
   font-style: italic;
-  color: #eadcd6;
+  color: var(--ink-soft);
 }
 :lang(ne) .scale-note {
   font-style: normal;
 }
-.scale-study:last-child {
-  grid-column: span 2; /* five studies: three above, two below */
-}
-@media (max-width: 900px) {
-  .scale-studies {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .scale-study:last-child {
-    grid-column: auto;
-  }
-}
 @media (max-width: 700px) {
-  .scale-figures,
-  .scale-studies {
+  .scale-study {
     grid-template-columns: 1fr;
+    gap: 0.3rem;
   }
 }
 
