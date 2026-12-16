@@ -13,14 +13,16 @@ export const CONFIG = {
   /* ---------------- The AI: an open model running in the browser ----------------
    * The model is downloaded once from Hugging Face (then kept in the
    * browser's cache) and runs on this computer.
-   *   gpu: used when the browser offers WebGPU (recent Chrome or Edge on most
-   *        laptops). Bigger and better; about 1.2 GB to download.
-   *   cpu: used otherwise; runs on the processor. Smaller; about 0.5 GB.
+   *   cpu: the default. Runs on the processor in any modern browser.
+   *        Smaller; about 0.5 GB to download. The most reliable choice.
+   *   gpu: bigger and better answers, about 1.2 GB, but needs WebGPU (a
+   *        recent Chrome or Edge with a capable graphics chip). Try it with
+   *        ?ai=gpu in the address, or set prefer: 'gpu' below.
    * Both are Qwen 2.5 Instruct by Alibaba (Apache 2.0 licence), converted
    * for the browser by the Hugging Face "onnx-community".
-   * Add ?ai=cpu to the address to force the smaller model.
    */
   ai: {
+    prefer: 'cpu',
     gpu: {
       model: 'onnx-community/Qwen2.5-1.5B-Instruct',
       dtype: 'q4f16', // 4-bit weights, 16-bit maths: about 1.2 GB

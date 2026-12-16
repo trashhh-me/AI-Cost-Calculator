@@ -17,6 +17,9 @@ import { CONFIG } from './config.js';
 
 // The runtime's own files are bundled with the page (no CDN).
 env.allowLocalModels = false;
+// The browser's cache keeps the model between visits. Pages served over
+// plain http have no cache: the model still runs, but downloads each time.
+env.useBrowserCache = typeof caches !== 'undefined';
 env.backends.onnx.wasm.wasmPaths = new URL('./vendor/transformers/', import.meta.url).href;
 
 let tokenizer = null;
@@ -27,9 +30,9 @@ const stopper = new InterruptableStoppingCriteria();
 
 // The fast path needs WebGPU (the graphics chip); without it the smaller
 // model runs on the processor.
-async function pickModel(prefer) {
+async function pickModel(prefer = CONFIG.ai.prefer) {
   const { gpu, cpu } = CONFIG.ai;
-  if (prefer === 'cpu') return { ...cpu, device: 'wasm' };
+  if (prefer !== 'gpu') return { ...cpu, device: 'wasm' };
   try {
     const adapter = await navigator.gpu?.requestAdapter();
     if (adapter) {
@@ -160,7 +163,7 @@ self.addEventListener('message', async ({ data }) => {
         break;
       case 'tokenize': {
         // The tokenizer is small: it can cut text before the model has loaded.
-        if (!tokenizer) await loadTokenizer((choice || (await pickModel())).model);
+        if (!tokenizer) await loadTokenizer((choice || (await pickModel(data.prefer))).model);
         self.postMessage({ type: 'tokens', id: data.id, pieces: split(data.text) });
         break;
       }

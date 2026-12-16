@@ -44,16 +44,20 @@ the page still works, just a little slower without WebGPU.
 
 | The computer has | Model | Download | Speed |
 |---|---|---|---|
-| WebGPU (recent Chrome or Edge on most laptops) | Qwen 2.5 1.5B Instruct (4-bit) | about 1.2 GB | fast, better answers |
-| No WebGPU | Qwen 2.5 0.5B Instruct (8-bit) | about 0.5 GB | slower, simpler answers |
+| Default, any modern browser | Qwen 2.5 0.5B Instruct (8-bit), on the processor | about 0.5 GB | a few words a second, simple answers |
+| `?ai=gpu` and WebGPU (recent Chrome or Edge) | Qwen 2.5 1.5B Instruct (4-bit), on the graphics chip | about 1.2 GB | faster, better answers |
 
-Add `?ai=cpu` to the address to force the smaller one. Both are set in
+The smaller model is the default (most reliable). Add `?ai=gpu` to the address to try the bigger one. Both are set in
 `public/js/config.js` (`ai`). Small models make mistakes, and they are weak
 in Nepali; every answer carries a quiet note saying so.
 
-If the model cannot load (no internet for the first download, or an old
-browser), the page says so and shows clearly labelled sample answers, so
-the screen is never dead.
+The four suggestion buttons always have prepared answers: while the AI is
+still downloading, or if it cannot run, they answer at once (labelled
+"Prepared answer"). A typed question waits for the AI, and the page says
+so. If the AI cannot run, the message under the box says why.
+
+**Use https.** Over plain http the AI still runs, but browsers give http
+pages no storage, so the model downloads again on every visit.
 
 ### Kiosk tips
 - Run the browser full-screen (kiosk mode) at `http://localhost:3000`.

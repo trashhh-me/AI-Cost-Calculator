@@ -5,7 +5,7 @@
 // question limit. Finished turns are kept for the visit (store.js) for the
 // bill and the explanations below the chat.
 import { CONFIG } from './config.js';
-import { PRESETS, sampleAnswerFor } from './demo-answers.js';
+import { PRESETS, SAMPLE_ANSWERS, sampleAnswerFor } from './demo-answers.js';
 import { renderMarkdown, plainText } from './markdown.js';
 import { int, str, energy, seconds, bytes } from './format.js';
 import { countTokens, countConversation } from './tokens.js';
@@ -143,12 +143,14 @@ export function createChat({ onActivity, onTurnComplete }) {
 
   // What the model is doing, said in the waiting answer and under the box.
   const aiStatus = $('ai-status');
+  let aiError = '';
   function aiStatusText() {
     switch (aiPhase) {
       case 'start':
         return t('ai.starting');
       case 'download':
-        return aiProgress?.total
+        // Small setup files come first: show a percentage only for the model itself.
+        return aiProgress?.total > 50e6
           ? t('ai.downloading', {
               pct: int(Math.floor((aiProgress.loaded / aiProgress.total) * 100)),
               size: bytes(aiProgress.total),
@@ -157,15 +159,19 @@ export function createChat({ onActivity, onTurnComplete }) {
       case 'warm':
         return t('ai.warming');
       case 'ready':
-        return t('ai.ready');
+        return window.isSecureContext || typeof caches !== 'undefined' ? t('ai.ready') : t('ai.readyHttp');
       case 'failed':
-        return t('ai.failed');
+        // Say why, so it can be fixed.
+        if (aiError === 'old-browser') return t('ai.failedOld');
+        if (!window.isSecureContext) return t('ai.failedHttp');
+        return `${t('ai.failed')} (${aiError})`;
       default:
         return '';
     }
   }
   onAIState((s) => {
     aiPhase = s.phase;
+    if (s.error) aiError = s.error;
     if (s.phase === 'download') aiProgress = { loaded: s.loaded, total: s.total };
     if (s.label) modelLabel = s.label;
     if (aiStatus) {
@@ -269,6 +275,15 @@ export function createChat({ onActivity, onTurnComplete }) {
       showNotice('tooLong', { n: int(maxChars) }, 'warning');
       return;
     }
+    // The AI is not ready (still downloading, or it cannot run here). The
+    // suggestions are answered at once from their prepared answers; a typed
+    // question waits for the AI, so say so rather than hang.
+    const isSuggestion = text in SAMPLE_ANSWERS;
+    const useSample = aiPhase !== 'ready' && (isSuggestion || aiPhase === 'failed');
+    if (aiPhase !== 'ready' && !useSample) {
+      showNotice('ai.notReady', { status: aiStatusText() }, 'info');
+      return;
+    }
 
     hideNotice();
     input.removeAttribute('aria-invalid');
@@ -304,8 +319,7 @@ export function createChat({ onActivity, onTurnComplete }) {
     const timer = setInterval(tick, 100);
 
     try {
-      // The model may still be downloading: wait for it (the waiting answer
-      // shows the progress), then let it write.
+      if (useSample) throw new Error('sample');
       await loadAI();
       if (current !== c) return; // the page was reset for a new visitor
       if (c.stopped) throw new Error('stopped');

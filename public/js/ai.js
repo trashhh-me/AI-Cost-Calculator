@@ -8,6 +8,9 @@ const pending = new Map(); // id -> { resolve, reject, onDelta }
 const listeners = new Set();
 let state = { phase: 'idle' }; // idle · start · download · warm · ready · failed
 let readyPromise = null;
+// ?ai=gpu in the address tries the bigger model on the graphics chip;
+// ?ai=cpu forces the smaller one (the default, see config.js).
+const prefer = new URLSearchParams(location.search).get('ai') || undefined;
 
 function setState(next) {
   state = { ...state, ...next };
@@ -16,6 +19,10 @@ function setState(next) {
 
 function start() {
   if (worker) return;
+  if (typeof WebAssembly === 'undefined' || typeof Worker === 'undefined') {
+    setState({ phase: 'failed', error: 'old-browser' });
+    return;
+  }
   worker = new Worker(new URL('./ai-worker.js', import.meta.url), { type: 'module' });
   worker.addEventListener('message', ({ data }) => {
     const job = data.id ? pending.get(data.id) : null;
@@ -52,6 +59,7 @@ function start() {
 
 function request(message, extra = {}) {
   start();
+  if (!worker) return Promise.reject(new Error(state.error));
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject, ...extra });
@@ -63,6 +71,7 @@ function request(message, extra = {}) {
 export function loadAI() {
   if (readyPromise) return readyPromise;
   start();
+  if (!worker) return Promise.reject(new Error(state.error));
   readyPromise = new Promise((resolve, reject) => {
     const check = (s) => {
       if (s.phase === 'ready') {
@@ -78,7 +87,6 @@ export function loadAI() {
   });
   setState({ phase: 'start' });
   // ?ai=cpu in the address forces the smaller model (for slow graphics chips).
-  const prefer = new URLSearchParams(location.search).get('ai');
   worker.postMessage({ type: 'load', prefer });
   return readyPromise;
 }
@@ -104,5 +112,6 @@ export function stopAI() {
 
 /** The text cut into the model's own tokens. */
 export function tokenizeAI(text) {
-  return request({ type: 'tokenize', text });
+  if (!worker && state.phase === 'failed') return Promise.reject(new Error(state.error));
+  return request({ type: 'tokenize', text, prefer });
 }
