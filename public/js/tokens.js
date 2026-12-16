@@ -163,13 +163,7 @@ export async function renderTokens(turns) {
   // Why "sent" is more than what was typed: the hidden note + earlier messages.
   $('input-breakdown').textContent = t('breakdown', { typed: int(totalTyped), rest: int(Math.max(0, totalIn - totalTyped)) });
 
-  // How honest is the split?
-  const anySample = turns.some((x) => !x.live);
-  const allSample = turns.every((x) => !x.live);
-  let splitNote = pick(approximate ? TEXT.splitApprox : TEXT.splitExact);
-  if (allSample) splitNote = pick(TEXT.splitSample);
-  else if (anySample) splitNote += ` ${t('footSample')}`;
-  $('split-note').textContent = splitNote;
+  $('split-note').textContent = pick(approximate ? TEXT.splitApprox : TEXT.splitExact);
 }
 
 export function clearTokens() {

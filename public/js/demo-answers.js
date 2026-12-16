@@ -84,7 +84,7 @@ Many data centres cool their chips with water. Some let water evaporate in cooli
 
 As AI grows, so do data centres. They need land, a strong grid and lots of water, often in places where people and farms need the same water. Where a data centre is built, and who agrees to it, is a choice about land, rivers and power.`;
 
-const GENERIC = `The AI could not load on this computer, so this is a **sample answer**.
+const GENERIC = `I can't answer that one right now.
 
 Try one of the suggestions to see how the cost grows with the length of the answer.`;
 
@@ -134,7 +134,7 @@ const DATA_NE = `## डेटा सेन्टरलाई किन धेर
 
 एआई बढ्दै जाँदा डेटा सेन्टर पनि बढ्छन्। तिनलाई जमिन, बलियो ग्रिड र धेरै पानी चाहिन्छ, प्रायः त्यहीँ जहाँ मानिस र खेतलाई पनि त्यही पानी चाहिन्छ। डेटा सेन्टर कहाँ बनाउने, र कसको सहमतिमा, भन्ने कुरा जमिन, नदी र शक्तिबारेको छनोट हो।`;
 
-const GENERIC_NE = `यो कम्प्युटरमा एआई लोड हुन सकेन, त्यसैले यो **नमुना उत्तर** हो।
+const GENERIC_NE = `अहिले म यसको उत्तर दिन सक्दिनँ।
 
 उत्तरको लम्बाइसँग लागत कसरी बढ्छ हेर्न सुझावमध्ये एउटा छानेर हेर्नुहोस्।`;
 

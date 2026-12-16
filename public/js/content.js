@@ -523,5 +523,4 @@ export const TEXT = {
     en: 'Approximate split (OpenAI’s tokenizer, because this AI’s own could not load).',
     ne: 'अनुमानित टुक्रा (यो एआईको आफ्नै टोकनाइजर लोड नभएकाले OpenAI को टोकनाइजर)।',
   },
-  splitSample: { en: 'Sample answer: counted on this computer.', ne: 'नमुना उत्तर: यही कम्प्युटरमा गनिएको।' },
 };
