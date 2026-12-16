@@ -275,11 +275,11 @@ export function createChat({ onActivity, onTurnComplete }) {
       showNotice('tooLong', { n: int(maxChars) }, 'warning');
       return;
     }
-    // The AI is not ready (still downloading, or it cannot run here). The
-    // suggestions are answered at once from their prepared answers; a typed
-    // question waits for the AI, so say so rather than hang.
+    // The suggestions are always answered from their prepared answers. A
+    // typed question goes to the AI; if it is still downloading, say so
+    // rather than hang, and if it cannot run here, give a prepared note.
     const isSuggestion = text in SAMPLE_ANSWERS;
-    const useSample = aiPhase !== 'ready' && (isSuggestion || aiPhase === 'failed');
+    const useSample = isSuggestion || aiPhase === 'failed';
     if (aiPhase !== 'ready' && !useSample) {
       showNotice('ai.notReady', { status: aiStatusText() }, 'info');
       return;

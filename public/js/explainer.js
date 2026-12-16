@@ -2,7 +2,7 @@
 // Jal, Jungle), each with a plain explanation, the sum with the visitor's
 // own measured time, the same answer in a data centre, and the sources.
 import { CONFIG } from './config.js';
-import { STEPS, UNCOUNTABLE } from './content.js';
+import { STEPS, SCALE } from './content.js';
 import { cite } from './references.js';
 import { t, pick } from './i18n.js';
 import * as f from './format.js';
@@ -91,15 +91,27 @@ export function fillExplainer(r) {
   }
 }
 
-/** "What this bill can't count": words, not numbers. */
-export function fillUncountable() {
-  const u = UNCOUNTABLE;
-  document.getElementById('uncountable-intro').textContent = pick(u.intro);
-  document.getElementById('uncountable-items').innerHTML = u.items
-    .map((it) => `<div class="uncountable-item" data-key="${it.key}"><h3>${pick(it.title)}</h3><p>${pick(it.text)}</p></div>`)
+// ChatGPT alone gets about 2.5 billion prompts a day (OpenAI, July 2025).
+const PROMPTS_PER_DAY = 2.5e9;
+
+/** "From one prompt to a data centre": the visitor's prompt scaled up, then study figures. */
+export function fillScale(r) {
+  const dc = r.dataCentre;
+  const n = PROMPTS_PER_DAY;
+  const big = (label, value) => `<div class="scale-figure"><strong>${value}</strong><span>${label}</span></div>`;
+  document.getElementById('scale-intro').textContent = pick(SCALE.intro);
+  document.getElementById('scale-yours').innerHTML = `
+    <p class="scale-step">${t('scale.one', { v: f.str(f.energy(dc.wh)) })}</p>
+    <p class="scale-step">${t('scale.times', { n: t('n.2_5bn'), cite: cite('{{ref:openai-usage-2025}}') })}</p>
+    <div class="scale-figures">
+      ${big(t('scale.perDayElectricity'), f.str(f.energy(dc.wh * n)))}
+      ${big(t('scale.perDayWater'), f.str(f.water(dc.ml * n)))}
+      ${big(t('scale.perDayCarbon'), `${f.str(f.carbon(dc.g * n))} CO₂e`)}
+    </div>`;
+  document.getElementById('scale-studies').innerHTML = SCALE.studies
+    .map((s) => `<div class="scale-study"><strong>${pick(s.figure)}</strong><p>${cite(pick(s.text))}</p></div>`)
     .join('');
-  document.getElementById('uncountable-more').textContent = pick(u.more);
-  document.getElementById('uncountable-question').textContent = pick(u.question);
+  document.getElementById('scale-note').textContent = pick(SCALE.note);
 }
 
 /** References cited only at runtime (none on this page). */

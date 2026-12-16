@@ -5,7 +5,9 @@ Common Futures Forum 2026** (photo.circle and Indigenous Without Borders,
 Patan, 17–20 December 2026). Visitors ask an AI a question, get a streamed
 answer, and see what it used: **Bijuli** (electricity), **Jal** (water) and
 **Jungle** (carbon), next to what a big data-centre AI would have used. A last
-section, "What this bill can't count", names what numbers leave out.
+section, "From one prompt to a data centre", scales the visitor's conversation
+up to ChatGPT's 2.5 billion prompts a day and sets it beside what studies have
+measured for data centres and for training large models.
 
 **The AI runs inside the browser, on the visitor's computer.** It is an
 open-weight model (Qwen 2.5 Instruct, Apache 2.0 licence) run with
@@ -51,10 +53,10 @@ The smaller model is the default (most reliable). Add `?ai=gpu` to the address t
 `public/js/config.js` (`ai`). Small models make mistakes, and they are weak
 in Nepali; every answer carries a quiet note saying so.
 
-The four suggestion buttons always have prepared answers: while the AI is
-still downloading, or if it cannot run, they answer at once (labelled
-"Prepared answer"). A typed question waits for the AI, and the page says
-so. If the AI cannot run, the message under the box says why.
+The four suggestion buttons always use their prepared answers (labelled
+"Prepared answer"), never the AI, so they work at once on any computer.
+Typed questions go to the AI; while it is still downloading the page says
+so, and if it cannot run, the message under the box says why.
 
 **Use https.** Over plain http the AI still runs, but browsers give http
 pages no storage, so the model downloads again on every visit.
@@ -120,7 +122,7 @@ power lines come from.
 ```
 server.js                    local web server for `npm start` (static files only, no AI)
 public/.htaccess             Apache settings (wasm type, cross-origin isolation)
-public/index.html            the calculator: question → answer → receipt → how we estimate → can't count
+public/index.html            the calculator: question → answer → receipt → how we estimate → at scale
 public/references.html       every source
 public/style.css             all styles, organised by section
 public/js/ai-worker.js       the AI: loads the model and writes answers, in a Web Worker
@@ -128,7 +130,7 @@ public/js/ai.js              the page's side of the AI (load, ask, stop, tokeniz
 public/js/config.js          model choice, limits, every coefficient
 public/js/calculate.js       the visitor's numbers
 public/js/strings.js         interface text, English and Nepali
-public/js/content.js         explanations, references, "What this bill can't count"
+public/js/content.js         explanations, references, "From one prompt to a data centre"
 public/js/demo-answers.js    suggestion buttons and sample answers (English and Nepali)
 public/js/chat.js · tokens.js · bill.js · explainer.js · main.js · i18n.js · store.js · kiosk.js
 public/js/vendor/            transformers.js 3.8.1 + ONNX Runtime files; js-tiktoken (fallback)
