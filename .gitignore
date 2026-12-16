@@ -6,7 +6,3 @@ data/
 
 node_modules/
 .DS_Store
-
-# Temporary model comparison page (testing only)
-public/model-test.html
-public/js/vendor/transformers4
