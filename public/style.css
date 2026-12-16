@@ -549,21 +549,6 @@ body:has(.chat-app[data-state='chat']) .subtitle {
   color: var(--coral-deep);
   font-weight: 600;
 }
-/* The forum, above the title */
-.forum-line {
-  margin-bottom: 0.6rem;
-  color: var(--plum);
-  font-size: var(--step--1);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-:lang(ne) .forum-line {
-  letter-spacing: 0;
-}
-body:has(.chat-app[data-state='chat']) .forum-line {
-  margin-bottom: 0.2rem;
-}
 
 /* ---------- Answer ---------- */
 .answer-panel {
