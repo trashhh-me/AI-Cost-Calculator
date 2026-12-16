@@ -53,8 +53,8 @@ The smaller model is the default (most reliable). Add `?ai=gpu` to the address t
 `public/js/config.js` (`ai`). Small models make mistakes, and they are weak
 in Nepali; every answer carries a quiet note saying so.
 
-The four suggestion buttons always use their prepared answers (labelled
-"Prepared answer"), never the AI, so they work at once on any computer.
+The four suggestion buttons always use their prepared answers (shown
+like any other answer), never the AI, so they work at once on any computer.
 Typed questions go to the AI; while it is still downloading the page says
 so, and if it cannot run, the message under the box says why.
 

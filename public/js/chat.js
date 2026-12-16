@@ -40,7 +40,8 @@ export function createChat({ onActivity, onTurnComplete }) {
   let remaining = getVisit().remaining;
   let busy = false;
   let current = null; // the answer currently streaming
-  let modelLabel = CONFIG.ai.gpu.label;
+  const preferGpu = (new URLSearchParams(location.search).get('ai') || CONFIG.ai.prefer) === 'gpu';
+  let modelLabel = (preferGpu ? CONFIG.ai.gpu : CONFIG.ai.cpu).label;
   let aiPhase = 'idle'; // the model: idle · start · download · warm · ready · failed
   let aiProgress = null; // { loaded, total } while downloading
   let noticeState = null; // { key, vars, kind }, so it can be re-said in another language
@@ -227,12 +228,10 @@ export function createChat({ onActivity, onTurnComplete }) {
       el.append(note);
     }
     // A small AI makes mistakes: say so, quietly.
-    if (turn.live) {
-      const warn = document.createElement('p');
-      warn.className = 'answer-note';
-      warn.textContent = t('answerNote');
-      el.append(warn);
-    }
+    const warn = document.createElement('p');
+    warn.className = 'answer-note';
+    warn.textContent = t('answerNote');
+    el.append(warn);
     // Meter line: ties this answer to the cost page
     const wh = localWh(turn);
     const meter = document.createElement('p');
@@ -414,7 +413,6 @@ export function createChat({ onActivity, onTurnComplete }) {
     const c = current;
     c.live = false;
     c.reason = 'offline';
-    c.el.querySelector('.answer-from').textContent = t('sampleLabel');
     const answer = sampleAnswerFor(question);
     const pieces = answer.match(/\S+\s*/g) || [];
     await new Promise((r) => setTimeout(r, 600));
@@ -456,7 +454,7 @@ export function createChat({ onActivity, onTurnComplete }) {
       reason: c.reason,
       stopped: c.stopped,
       model: usage.model,
-      modelLabel: c.live ? modelLabel : t('sampleLabel'),
+      modelLabel,
     };
     finishAnswerEl(c.el, turn);
     addTurn(turn, remaining);
