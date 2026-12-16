@@ -299,6 +299,20 @@ body:has(.chat-app[data-state='start']) #new-chat {
   font-weight: 700;
   line-height: 1;
 }
+/* The real logo, when it replaces the placeholder */
+img.site-logo {
+  display: block;
+  flex: none;
+  height: 2.6rem; /* same height as the buttons on the right */
+  width: auto; /* keeps the logo's shape */
+  max-width: 45vw; /* never pushes the buttons off a phone screen */
+  object-fit: contain;
+}
+@media (max-width: 30rem) {
+  img.site-logo {
+    height: 2.1rem;
+  }
+}
 /* phones: a smaller logo, tighter buttons, and "New chat" shows just its + */
 @media (max-width: 30rem) {
   .topbar { padding-inline: 0.5rem; }
